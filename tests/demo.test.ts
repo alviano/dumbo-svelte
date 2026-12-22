@@ -23,7 +23,11 @@ test('confirm calls onconfirm and is removed from the page once closed', async (
 test('alerts do not pile up in the page', async ({ page }) => {
 	for (let i = 0; i < 2; i++) {
 		await page.getByRole('button', { name: 'Alert', exact: true }).click();
-		await page.getByRole('dialog').getByRole('button', { name: 'Close', exact: true }).last().click();
+		await page
+			.getByRole('dialog')
+			.getByRole('button', { name: 'Close', exact: true })
+			.last()
+			.click();
 		await expect(page.getByTestId('last-action')).toHaveText('alert closed');
 		await expect(page.locator('.modal')).toHaveCount(0);
 	}

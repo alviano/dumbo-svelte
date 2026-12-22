@@ -13,7 +13,10 @@ The components expect Bootstrap and Bootstrap Icons CSS to be loaded by the page
 
 ```html
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5/dist/css/bootstrap.min.css" />
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1/font/bootstrap-icons.css" />
+<link
+	rel="stylesheet"
+	href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1/font/bootstrap-icons.css"
+/>
 ```
 
 `Utils.latex()` and `Utils.render_markdown()` also need the KaTeX and highlight.js stylesheets.
@@ -22,31 +25,31 @@ The components expect Bootstrap and Bootstrap Icons CSS to be loaded by the page
 
 ```svelte
 <script lang="ts">
-  import { ButtonSwitch, InternalLink, Tooltip } from 'dumbo-svelte';
+	import { ButtonSwitch, InternalLink, Tooltip } from 'dumbo-svelte';
 
-  let mode = $state('list');
+	let mode = $state('list');
 </script>
 
 <ButtonSwitch bind:assign_to={mode} value="list">List</ButtonSwitch>
 <ButtonSwitch bind:assign_to={mode} value="grid">Grid</ButtonSwitch>
 
 <Tooltip value="Back to the home page">
-  <InternalLink href="/">Home</InternalLink>
+	<InternalLink href="/">Home</InternalLink>
 </Tooltip>
 ```
 
-| Component | Purpose |
-| --- | --- |
-| `Alert`, `Confirm` | Modal dialogs; usually opened with `Utils.alert()` / `Utils.confirm()` |
-| `AutoHideBadge` | Badge in the top-right corner of its (positioned) container, hidden on hover |
-| `Breadcrumb` | Breadcrumb from `path={[['home', '/'], ['page', null]]}` |
-| `ButtonSwitch` | Button that sets `bind:assign_to` to its `value` and looks active when they match |
-| `ButtonExternalLink`, `ExternalLink` | Links that open in a new tab, with an icon |
-| `ButtonInternalLink`, `InternalLink` | Links that open in a new tab with Ctrl/Cmd/Alt+click |
-| `Calendar` | Embedded Google Calendar agenda (`src` = calendar id, `ctz` = time zone, default `Europe/Rome`) |
-| `Keybindings` | Global single-key shortcuts, configured through the `keydown` store (see below) |
-| `PollingButton` | Button that clicks itself every `interval` `measure`s (seconds, minutes or hours) |
-| `Popover`, `Tooltip` | Wrap content with a popover/tooltip; text via `value`/`title` or the `value`/`title` slots |
+| Component                            | Purpose                                                                                         |
+| ------------------------------------ | ----------------------------------------------------------------------------------------------- |
+| `Alert`, `Confirm`                   | Modal dialogs; usually opened with `Utils.alert()` / `Utils.confirm()`                          |
+| `AutoHideBadge`                      | Badge in the top-right corner of its (positioned) container, hidden on hover                    |
+| `Breadcrumb`                         | Breadcrumb from `path={[['home', '/'], ['page', null]]}`                                        |
+| `ButtonSwitch`                       | Button that sets `bind:assign_to` to its `value` and looks active when they match               |
+| `ButtonExternalLink`, `ExternalLink` | Links that open in a new tab, with an icon                                                      |
+| `ButtonInternalLink`, `InternalLink` | Links that open in a new tab with Ctrl/Cmd/Alt+click                                            |
+| `Calendar`                           | Embedded Google Calendar agenda (`src` = calendar id, `ctz` = time zone, default `Europe/Rome`) |
+| `Keybindings`                        | Global single-key shortcuts, configured through the `keydown` store (see below)                 |
+| `PollingButton`                      | Button that clicks itself every `interval` `measure`s (seconds, minutes or hours)               |
+| `Popover`, `Tooltip`                 | Wrap content with a popover/tooltip; text via `value`/`title` or the `value`/`title` slots      |
 
 `Popover` and `Tooltip` still use named slots (`<span slot="value">…</span>`), which work from both legacy and runes components.
 
@@ -59,15 +62,15 @@ Utils.snackbar('Saved', { color: 'success', body: 'All changes are stored.' });
 Utils.snackbar('Heads up', { color: 'emoji-smile', position: 'is-bottom-left', autohide: false });
 
 Utils.confirm({
-  message: 'Delete this item?',
-  onconfirm: () => remove(item),
+	message: 'Delete this item?',
+	onconfirm: () => remove(item)
 });
 
 const config = new DOMPurifyConfig({
-  DOMAIN: 'example.com',
-  PURIFY_EXTERNAL_LINK_PREFIXES: ['https://github.com/'],
-  PURIFY_ALLOWED_TAGS: ['a', 'p', 'pre', 'code', 'span', 'strong', 'em', '#text'],
-  PURIFY_ALLOWED_ATTR: ['href', 'class'],
+	DOMAIN: 'example.com',
+	PURIFY_EXTERNAL_LINK_PREFIXES: ['https://github.com/'],
+	PURIFY_ALLOWED_TAGS: ['a', 'p', 'pre', 'code', 'span', 'strong', 'em', '#text'],
+	PURIFY_ALLOWED_ATTR: ['href', 'class']
 });
 const html = Utils.render_markdown(text, config);
 ```
@@ -86,13 +89,19 @@ const html = Utils.render_markdown(text, config);
 
 ```svelte
 <script lang="ts">
-  import { Keybindings, keydown } from 'dumbo-svelte';
+	import { Keybindings, keydown } from 'dumbo-svelte';
 
-  keydown.update((bindings) => [...bindings, ['help', (event) => {
-    if (event.uKey !== 'H') return false;
-    openHelp();
-    return true;  // event handled
-  }]]);
+	keydown.update((bindings) => [
+		...bindings,
+		[
+			'help',
+			(event) => {
+				if (event.uKey !== 'H') return false;
+				openHelp();
+				return true; // event handled
+			}
+		]
+	]);
 </script>
 
 <Keybindings />

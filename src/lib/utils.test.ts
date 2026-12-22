@@ -7,7 +7,7 @@ const config = new DOMPurifyConfig({
 	DOMAIN: 'example.com',
 	PURIFY_EXTERNAL_LINK_PREFIXES: ['https://trusted.org/'],
 	PURIFY_ALLOWED_TAGS: 'a code em p pre span strong #text'.split(' '),
-	PURIFY_ALLOWED_ATTR: 'class href target'.split(' '),
+	PURIFY_ALLOWED_ATTR: 'class href target'.split(' ')
 });
 
 describe('Utils.compress', () => {
@@ -21,7 +21,7 @@ describe('Utils.to_map', () => {
 	const list = [
 		{ id: 'a', v: 1 },
 		{ id: 'b', v: 2 },
-		{ id: 'a', v: 3 },
+		{ id: 'a', v: 3 }
 	];
 
 	it('keeps the last object by default', () => {
@@ -29,24 +29,39 @@ describe('Utils.to_map', () => {
 	});
 
 	it('supports custom initial and reduce functions', () => {
-		const sums = Utils.to_map(list, 'id', { initial: (o) => o.v, reduce: (s: number, o) => s + o.v });
-		expect([...sums]).toEqual([['a', 4], ['b', 2]]);
+		const sums = Utils.to_map(list, 'id', {
+			initial: (o) => o.v,
+			reduce: (s: number, o) => s + o.v
+		});
+		expect([...sums]).toEqual([
+			['a', 4],
+			['b', 2]
+		]);
 	});
 
 	it('builds index maps', () => {
-		expect([...Utils.to_index_map([{ k: 'x' }, { k: 'y' }], 'k', 10)]).toEqual([['x', 10], ['y', 11]]);
+		expect([...Utils.to_index_map([{ k: 'x' }, { k: 'y' }], 'k', 10)]).toEqual([
+			['x', 10],
+			['y', 11]
+		]);
 	});
 });
 
 describe('Utils.patch', () => {
 	it('calls the callback for every patched field of matching records', () => {
-		const list = [{ uuid: 'k1', v: 1, w: 1 }, { uuid: 'k2', v: 1, w: 1 }];
+		const list = [
+			{ uuid: 'k1', v: 1, w: 1 },
+			{ uuid: 'k2', v: 1, w: 1 }
+		];
 		const callback = vi.fn((index: number, record: (typeof list)[0], field: string) => {
 			(list[index] as Record<string, unknown>)[field] = (record as Record<string, unknown>)[field];
 		});
 		Utils.patch(list, [{ uuid: 'k2', v: 5, w: 6 }], 'uuid', callback);
 		expect(callback).toHaveBeenCalledTimes(2);
-		expect(list).toEqual([{ uuid: 'k1', v: 1, w: 1 }, { uuid: 'k2', v: 5, w: 6 }]);
+		expect(list).toEqual([
+			{ uuid: 'k1', v: 1, w: 1 },
+			{ uuid: 'k2', v: 5, w: 6 }
+		]);
 	});
 });
 
@@ -56,7 +71,7 @@ describe('Utils.is_own_domain', () => {
 		['//example.com/page', 'example.com', true],
 		['https://example.com/page', 'https://example.com', true],
 		['https://evil.com/example.com', 'example.com', false],
-		['https://example.com.evil.io/', 'example.com', false],
+		['https://example.com.evil.io/', 'example.com', false]
 	])('%s on %s → %s', (href, domain, expected) => {
 		expect(Utils.is_own_domain(href, domain)).toBe(expected);
 	});
@@ -68,15 +83,21 @@ describe('Utils.dom_purify', () => {
 	});
 
 	it('keeps links to the own domain', () => {
-		expect(Utils.dom_purify('<a href="https://example.com/x">x</a>', config)).toBe('<a href="https://example.com/x">x</a>');
+		expect(Utils.dom_purify('<a href="https://example.com/x">x</a>', config)).toBe(
+			'<a href="https://example.com/x">x</a>'
+		);
 	});
 
 	it('opens trusted external links in a new tab', () => {
-		expect(Utils.dom_purify('<a href="https://trusted.org/x">x</a>', config)).toContain('target="_blank"');
+		expect(Utils.dom_purify('<a href="https://trusted.org/x">x</a>', config)).toContain(
+			'target="_blank"'
+		);
 	});
 
 	it('disables other external links', () => {
-		expect(Utils.dom_purify('<a href="https://other.org/x">x</a>', config)).toContain('href="#disabled:https://other.org/x"');
+		expect(Utils.dom_purify('<a href="https://other.org/x">x</a>', config)).toContain(
+			'href="#disabled:https://other.org/x"'
+		);
 	});
 });
 
@@ -99,7 +120,9 @@ describe('Utils misc', () => {
 	});
 
 	it('computes sha256 digests', () => {
-		expect(Utils.sha256_digest('abc')).toBe('ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad');
+		expect(Utils.sha256_digest('abc')).toBe(
+			'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad'
+		);
 	});
 
 	it('adds a copy button without inline handlers', async () => {
@@ -117,7 +140,10 @@ describe('Utils misc', () => {
 
 describe('RecordsCallbacks', () => {
 	it('updates records and notifies subscribers', () => {
-		const records = new RecordsCallbacks().with([{ uuid: 'a', v: 1 }, { uuid: 'b', v: 2 }]);
+		const records = new RecordsCallbacks().with([
+			{ uuid: 'a', v: 1 },
+			{ uuid: 'b', v: 2 }
+		]);
 		const seen: unknown[] = [];
 		const unsubscribe = records.subscribe((index, record, fields) => seen.push([index, fields]));
 		records.trigger('b', { v: 3 });

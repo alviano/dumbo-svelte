@@ -6,24 +6,25 @@ h3,
 h4,
 h5,
 h6 {
-  font-family: 'Paytone One', sans-serif;
+	font-family: 'Paytone One', sans-serif;
 }
 
-.popover, .tooltip {
-  pointer-events: none;
+.popover,
+.tooltip {
+	pointer-events: none;
 }
 
 @media print {
-  * {
-    font-size: 10pt;
-  }
+	* {
+		font-size: 10pt;
+	}
 
-  pre {
-    border: none !important;
-  }
+	pre {
+		border: none !important;
+	}
 
-  .grecaptcha-badge, .offcanvas {
-    visibility: hidden;
-  }
-
+	.grecaptcha-badge,
+	.offcanvas {
+		visibility: hidden;
+	}
 }

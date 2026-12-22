@@ -1,18 +1,30 @@
 <script lang="ts">
-    import '../app.css';
-    import {onMount} from "svelte";
-    import {
-        AutoHideBadge, Breadcrumb, ButtonExternalLink, ButtonSwitch, DOMPurifyConfig, ExternalLink, Keybindings,
-        Popover, Tooltip, Utils, keydown,
-    } from "$lib";
+	import '../app.css';
+	import { onMount } from 'svelte';
+	import {
+		AutoHideBadge,
+		Breadcrumb,
+		ButtonExternalLink,
+		ButtonSwitch,
+		DOMPurifyConfig,
+		ExternalLink,
+		Keybindings,
+		Popover,
+		Tooltip,
+		Utils,
+		keydown
+	} from '$lib';
 
-    const purify_config = new DOMPurifyConfig({
-        PURIFY_LOG_ERRORS: true,
-        PURIFY_ALLOWED_TAGS: 'a body code em h1 h2 h3 h4 h5 h6 img li ol p pre span strong table tbody td th thead tr ul #text'.split(' '),
-        PURIFY_ALLOWED_ATTR: 'alt class href src style title'.split(' '),
-    });
+	const purify_config = new DOMPurifyConfig({
+		PURIFY_LOG_ERRORS: true,
+		PURIFY_ALLOWED_TAGS:
+			'a body code em h1 h2 h3 h4 h5 h6 img li ol p pre span strong table tbody td th thead tr ul #text'.split(
+				' '
+			),
+		PURIFY_ALLOWED_ATTR: 'alt class href src style title'.split(' ')
+	});
 
-    const markdown = `
+	const markdown = `
 ## Markdown with ASP highlighting
 
 \`\`\`asp
@@ -26,52 +38,99 @@ a("foo",bar,0). #inf not [ ] 0b01
 \`\`\`
 `;
 
-    let choice = $state('left');
-    let last_action = $state('none');
+	let choice = $state('left');
+	let last_action = $state('none');
 
-    onMount(() => {
-        [...document.getElementsByTagName("pre")].forEach(Utils.add_copy_button);
-        keydown.update(bindings => [...bindings, ['alert', event => {
-            if (event.uKey !== 'A') return false;
-            Utils.alert({message: 'Opened with the A key'});
-            return true;
-        }]]);
-    });
+	onMount(() => {
+		[...document.getElementsByTagName('pre')].forEach(Utils.add_copy_button);
+		keydown.update((bindings) => [
+			...bindings,
+			[
+				'alert',
+				(event) => {
+					if (event.uKey !== 'A') return false;
+					Utils.alert({ message: 'Opened with the A key' });
+					return true;
+				}
+			]
+		]);
+	});
 </script>
 
 <Keybindings />
 
 <div class="container py-3">
-    <h1>dumbo-svelte</h1>
-    <Breadcrumb path={[['home', '/'], ['demo', null]]} />
+	<h1>dumbo-svelte</h1>
+	<Breadcrumb
+		path={[
+			['home', '/'],
+			['demo', null]
+		]}
+	/>
 
-    <h2 class="h4 mt-4">Dialogs</h2>
-    <p>Last action: <span data-testid="last-action">{last_action}</span></p>
-    <button class="btn btn-primary" onclick={() => Utils.alert({message: 'This is an alert', onclose: () => last_action = 'alert closed'})}>Alert</button>
-    <button class="btn btn-primary" onclick={() => Utils.confirm({
-        message: 'Are you sure?',
-        onconfirm: () => last_action = 'confirmed',
-        oncancel: () => last_action = 'cancelled',
-    })}>Confirm</button>
+	<h2 class="h4 mt-4">Dialogs</h2>
+	<p>Last action: <span data-testid="last-action">{last_action}</span></p>
+	<button
+		class="btn btn-primary"
+		onclick={() =>
+			Utils.alert({ message: 'This is an alert', onclose: () => (last_action = 'alert closed') })}
+		>Alert</button
+	>
+	<button
+		class="btn btn-primary"
+		onclick={() =>
+			Utils.confirm({
+				message: 'Are you sure?',
+				onconfirm: () => (last_action = 'confirmed'),
+				oncancel: () => (last_action = 'cancelled')
+			})}>Confirm</button
+	>
 
-    <h2 class="h4 mt-4">Snackbars</h2>
-    <button class="btn btn-primary" onclick={() => Utils.snackbar('Info snackbar', {position: 'is-bottom-right', body: '<u>html</u> body', html_body: true})}>Bottom right</button>
-    <button class="btn btn-primary" onclick={() => Utils.snackbar('Icon snackbar', {color: 'emoji-sunglasses', position: 'is-top-left', header_font_size: '200%'})}>Top left</button>
-    <button class="btn btn-primary" onclick={() => Utils.snackbar('Sticky snackbar', {color: 'warning', position: 'is-bottom-left', autohide: false})}>Sticky</button>
+	<h2 class="h4 mt-4">Snackbars</h2>
+	<button
+		class="btn btn-primary"
+		onclick={() =>
+			Utils.snackbar('Info snackbar', {
+				position: 'is-bottom-right',
+				body: '<u>html</u> body',
+				html_body: true
+			})}>Bottom right</button
+	>
+	<button
+		class="btn btn-primary"
+		onclick={() =>
+			Utils.snackbar('Icon snackbar', {
+				color: 'emoji-sunglasses',
+				position: 'is-top-left',
+				header_font_size: '200%'
+			})}>Top left</button
+	>
+	<button
+		class="btn btn-primary"
+		onclick={() =>
+			Utils.snackbar('Sticky snackbar', {
+				color: 'warning',
+				position: 'is-bottom-left',
+				autohide: false
+			})}>Sticky</button
+	>
 
-    <h2 class="h4 mt-4">Buttons and links</h2>
-    <ButtonSwitch bind:assign_to={choice} value="left">Left</ButtonSwitch>
-    <ButtonSwitch bind:assign_to={choice} value="right">Right</ButtonSwitch>
-    <span data-testid="choice">{choice}</span>
-    <div class="mt-2">
-        <ButtonExternalLink href="https://svelte.dev">Svelte</ButtonExternalLink>
-        <ExternalLink href="https://svelte.dev">svelte.dev</ExternalLink>
-        <Tooltip value="A tooltip">hover me (tooltip)</Tooltip>
-        <Popover title="Popover title"><span>hover me (popover)</span><span slot="value">Popover body</span></Popover>
-    </div>
+	<h2 class="h4 mt-4">Buttons and links</h2>
+	<ButtonSwitch bind:assign_to={choice} value="left">Left</ButtonSwitch>
+	<ButtonSwitch bind:assign_to={choice} value="right">Right</ButtonSwitch>
+	<span data-testid="choice">{choice}</span>
+	<div class="mt-2">
+		<ButtonExternalLink href="https://svelte.dev">Svelte</ButtonExternalLink>
+		<ExternalLink href="https://svelte.dev">svelte.dev</ExternalLink>
+		<Tooltip value="A tooltip">hover me (tooltip)</Tooltip>
+		<Popover title="Popover title"
+			><span>hover me (popover)</span><span slot="value">Popover body</span></Popover
+		>
+	</div>
 
-    <div class="position-relative border mt-4 p-2">
-        <AutoHideBadge color="info">badge</AutoHideBadge>
-        {@html Utils.render_markdown(markdown, purify_config)}
-    </div>
+	<div class="position-relative border mt-4 p-2">
+		<AutoHideBadge color="info">badge</AutoHideBadge>
+		<!-- eslint-disable-next-line svelte/no-at-html-tags -- sanitized by DOMPurify -->
+		{@html Utils.render_markdown(markdown, purify_config)}
+	</div>
 </div>
