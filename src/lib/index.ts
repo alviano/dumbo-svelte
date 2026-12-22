@@ -14,7 +14,6 @@ export { default as Popover } from './Popover.svelte';
 export { default as Tooltip } from './Tooltip.svelte';
 export { keydown } from './stores.js';
 export type { KeyBinding, KeyboardEventWithUKey } from './stores.js';
-export type { ToastPosition, ToastProps } from './ToastManager.js';
 export { Utils } from './utils.js';
 export {
 	DOMPurifyConfig,
@@ -30,6 +29,7 @@ export {
 	show_alert,
 	show_confirm,
 	snackbar,
+	type SnackbarPosition,
 	type SnackbarProps
 } from './dialogs.js';
 export {
@@ -40,4 +40,5 @@ export {
 	type RecordCallback,
 	type ToMapOptions
 } from './records.js';
+export type { Color, Size } from './colors.js';
 export { abbreviate, add_copy_button, delay, sha256_digest } from './misc.js';

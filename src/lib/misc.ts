@@ -1,4 +1,5 @@
 import { sha256 } from 'js-sha256';
+import { ICONS } from './icons.js';
 
 export function sha256_digest(message: string) {
 	const hash = sha256.create();
@@ -8,17 +9,18 @@ export function sha256_digest(message: string) {
 
 /** add a copy-to-clipboard button to an element (for example, a `<pre>`) */
 export function add_copy_button(element: Element) {
-	element.classList.add('position-relative', 'p-2');
+	element.classList.add('relative', 'p-2');
 
 	const div = document.createElement('div');
-	div.className = 'position-absolute top-0 end-0';
+	div.className = 'absolute top-1 right-1';
 	div.style.zIndex = '1';
 
 	const button = document.createElement('button');
-	button.className = 'btn btn-secondary btn-sm';
+	button.className = 'btn btn-sm btn-square';
 	button.type = 'button';
 	button.title = 'Copy to clipboard';
-	button.innerHTML = '<i class="bi-clipboard-plus"></i>';
+	button.setAttribute('aria-label', 'Copy to clipboard');
+	button.innerHTML = ICONS.clipboard;
 	// a listener, not an inline onclick, so that pages with a strict Content-Security-Policy work
 	button.addEventListener('click', () => navigator.clipboard.writeText(element.textContent ?? ''));
 

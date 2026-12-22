@@ -1,11 +1,10 @@
 <script lang="ts">
-	import 'bootstrap/dist/css/bootstrap.min.css';
-	import 'bootstrap-icons/font/bootstrap-icons.min.css';
 	import 'highlight.js/styles/atom-one-light.min.css';
 	import 'katex/dist/katex.min.css';
 	import '../app.css';
 	import { onMount } from 'svelte';
 	import { resolve } from '$app/paths';
+	import { Smile } from '@lucide/svelte';
 	import {
 		AutoHideBadge,
 		Breadcrumb,
@@ -72,8 +71,8 @@ a("foo",bar,0). #inf not [ ] 0b01
 
 <Keybindings />
 
-<div class="container py-3">
-	<h1>dumbo-svelte</h1>
+<div class="container mx-auto space-y-3 p-4">
+	<h1 class="text-4xl">dumbo-svelte</h1>
 	<Breadcrumb
 		path={[
 			['home', resolve('/')],
@@ -81,7 +80,7 @@ a("foo",bar,0). #inf not [ ] 0b01
 		]}
 	/>
 
-	<h2 class="h4 mt-4">Dialogs</h2>
+	<h2 class="mt-6 text-2xl">Dialogs</h2>
 	<p>Last action: <span data-testid="last-action">{last_action}</span></p>
 	<button
 		class="btn btn-primary"
@@ -102,12 +101,12 @@ a("foo",bar,0). #inf not [ ] 0b01
 		Confirm
 	</button>
 
-	<h2 class="h4 mt-4">Snackbars</h2>
+	<h2 class="mt-6 text-2xl">Snackbars</h2>
 	<button
 		class="btn btn-primary"
 		onclick={() =>
 			snackbar('Info snackbar', {
-				position: 'is-bottom-right',
+				position: 'bottom-right',
 				body: '<u>html</u> body',
 				html_body: true
 			})}
@@ -118,9 +117,9 @@ a("foo",bar,0). #inf not [ ] 0b01
 		class="btn btn-primary"
 		onclick={() =>
 			snackbar('Icon snackbar', {
-				color: 'emoji-sunglasses',
-				position: 'is-top-left',
-				header_font_size: '200%'
+				color: 'default',
+				icon: Smile,
+				position: 'top-left'
 			})}
 	>
 		Top left
@@ -130,18 +129,18 @@ a("foo",bar,0). #inf not [ ] 0b01
 		onclick={() =>
 			snackbar('Sticky snackbar', {
 				color: 'warning',
-				position: 'is-bottom-left',
+				position: 'bottom-left',
 				autohide: false
 			})}
 	>
 		Sticky
 	</button>
 
-	<h2 class="h4 mt-4">Buttons and links</h2>
+	<h2 class="mt-6 text-2xl">Buttons and links</h2>
 	<ButtonSwitch bind:assign_to={choice} value="left">Left</ButtonSwitch>
 	<ButtonSwitch bind:assign_to={choice} value="right">Right</ButtonSwitch>
 	<span data-testid="choice">{choice}</span>
-	<div class="mt-2">
+	<div class="flex flex-wrap items-center gap-3">
 		<ButtonExternalLink href="https://svelte.dev">Svelte</ButtonExternalLink>
 		<ExternalLink href="https://svelte.dev">svelte.dev</ExternalLink>
 		<Tooltip value="A tooltip">hover me (tooltip)</Tooltip>
@@ -151,12 +150,12 @@ a("foo",bar,0). #inf not [ ] 0b01
 		</Popover>
 	</div>
 
-	<h2 class="h4 mt-4">Math</h2>
+	<h2 class="mt-6 text-2xl">Math</h2>
 	<p class="latex" data-testid="latex">
 		{math}
 	</p>
 
-	<div class="position-relative border mt-4 p-2">
+	<div class="border-base-300 relative mt-6 border p-2">
 		<AutoHideBadge color="info">badge</AutoHideBadge>
 		<!-- eslint-disable-next-line svelte/no-at-html-tags -- sanitized by DOMPurify -->
 		{@html render_markdown(markdown, purify_config)}

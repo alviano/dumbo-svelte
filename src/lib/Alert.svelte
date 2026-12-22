@@ -1,12 +1,10 @@
 <script lang="ts">
-	import { Button, Modal, ModalBody, ModalFooter, ModalHeader } from '@sveltestrap/sveltestrap';
-
 	interface Props {
 		message?: string;
 		title?: string;
 		/** called when the user closes the dialog */
 		onclose?: () => void;
-		/** called once the closing animation has ended (used by Utils.alert to unmount the dialog) */
+		/** called once the dialog is closed (used by show_alert to unmount the dialog) */
 		onclosed?: () => void;
 	}
 
@@ -17,23 +15,33 @@
 		onclosed = () => {}
 	}: Props = $props();
 
-	let isOpen = $state(true);
-	const close_button_id = $props.id();
+	let dialog: HTMLDialogElement;
+	let close_button: HTMLButtonElement;
 
-	function close() {
-		isOpen = false;
+	$effect(() => {
+		dialog.showModal();
+		close_button.focus();
+	});
+
+	// Escape, the backdrop and the buttons all close the dialog
+	function onDialogClose() {
 		onclose();
-	}
-
-	function get_focus() {
-		document.getElementById(close_button_id)?.focus();
+		onclosed();
 	}
 </script>
 
-<Modal {isOpen} toggle={close} on:open={get_focus} on:close={onclosed}>
-	<ModalHeader toggle={close}>{title}</ModalHeader>
-	<ModalBody>{message}</ModalBody>
-	<ModalFooter>
-		<Button id={close_button_id} color="primary" onclick={close}>Close</Button>
-	</ModalFooter>
-</Modal>
+<dialog bind:this={dialog} class="modal" onclose={onDialogClose}>
+	<div class="modal-box">
+		<form method="dialog">
+			<button class="btn btn-sm btn-circle btn-ghost absolute top-2 right-2" aria-label="Close">
+				✕
+			</button>
+		</form>
+		<h3 class="text-lg font-bold">{title}</h3>
+		<p class="py-4">{message}</p>
+		<form method="dialog" class="modal-action">
+			<button bind:this={close_button} class="btn btn-primary">Close</button>
+		</form>
+	</div>
+	<form method="dialog" class="modal-backdrop"><button tabindex="-1">close</button></form>
+</dialog>

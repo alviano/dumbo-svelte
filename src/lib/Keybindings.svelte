@@ -7,6 +7,11 @@
 			return;
 		}
 
+		// leave the keys to an open dialog (Escape closes it)
+		if (document.querySelector('dialog[open]')) {
+			return;
+		}
+
 		// escape just removes the focus from anything
 		if (event.key === 'Escape') {
 			(document.activeElement as HTMLElement | null)?.blur();

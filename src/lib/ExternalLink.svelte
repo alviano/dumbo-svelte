@@ -1,10 +1,14 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
-	import { Icon } from '@sveltestrap/sveltestrap';
+	import Icon from './Icon.svelte';
 
-	let { href = '#', children }: { href?: string; children?: Snippet } = $props();
+	let {
+		href = '#',
+		class: className = 'link',
+		children
+	}: { href?: string; class?: string; children?: Snippet } = $props();
 </script>
 
-<a {href} target="_blank" rel="noreferrer">
-	{@render children?.()}<Icon name="box-arrow-up-right" class="ms-1" />
+<a {href} target="_blank" rel="noreferrer" class={className}>
+	{@render children?.()}<Icon name="external" class="ms-1" />
 </a>

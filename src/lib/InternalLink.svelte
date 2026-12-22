@@ -1,15 +1,16 @@
 <script lang="ts" module>
 	import type { Snippet } from 'svelte';
-	import type { Color } from '@sveltestrap/sveltestrap';
+	import type { Color, Size } from './colors.js';
 
 	export interface InternalLinkProps {
 		href?: string;
 		role?: 'link' | 'button';
+		/** the following ones only apply to buttons */
 		block?: boolean;
 		color?: Color;
-		disabled?: boolean;
 		outline?: boolean;
-		size?: 'sm' | 'lg';
+		size?: Size;
+		disabled?: boolean;
 		title?: string;
 		target?: string;
 		class?: string;
@@ -18,13 +19,13 @@
 </script>
 
 <script lang="ts">
-	import { Button } from '@sveltestrap/sveltestrap';
+	import { BUTTON_COLORS, BUTTON_SIZES } from './colors.js';
 
 	let {
 		href = '#',
 		role = 'link',
 		block,
-		color = 'secondary',
+		color,
 		disabled,
 		outline,
 		size,
@@ -34,33 +35,43 @@
 		children
 	}: InternalLinkProps = $props();
 
+	const classes = $derived(
+		role === 'button'
+			? [
+					'btn',
+					color && BUTTON_COLORS[color],
+					size && BUTTON_SIZES[size],
+					block && 'btn-block',
+					outline && 'btn-outline',
+					disabled && 'btn-disabled',
+					className
+				]
+					.filter(Boolean)
+					.join(' ')
+			: className
+	);
+
 	// a plain link already opens a new tab on Ctrl/Cmd+click and lets SvelteKit's router handle
 	// normal clicks; Alt+click (which would download the target) also opens a new tab
 	function onclick(event: MouseEvent) {
-		if (event.altKey) {
+		if (disabled) {
+			event.preventDefault();
+		} else if (event.altKey) {
 			event.preventDefault();
 			window.open(href, '_blank', 'noreferrer');
 		}
 	}
 </script>
 
-{#if role === 'button'}
-	<Button
-		{href}
-		{target}
-		{block}
-		{color}
-		{disabled}
-		{outline}
-		{size}
-		{title}
-		{onclick}
-		class={className}
-	>
-		{@render children?.()}
-	</Button>
-{:else}
-	<a {href} {target} {color} aria-disabled={disabled} {title} {onclick} class={className}>
-		{@render children?.()}
-	</a>
-{/if}
+<a
+	{href}
+	{target}
+	{title}
+	{onclick}
+	role={role === 'button' ? 'button' : undefined}
+	aria-disabled={disabled || undefined}
+	tabindex={disabled ? -1 : undefined}
+	class={classes || undefined}
+>
+	{@render children?.()}
+</a>
