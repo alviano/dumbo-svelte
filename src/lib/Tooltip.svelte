@@ -4,7 +4,9 @@
 
   const id = newUniqueId();
 
+  /** @type {string | null} */
   export let value = null;
+  /** @type {'left' | 'top' | 'bottom' | 'right'} */
   export let placement = 'right';
 </script>
 

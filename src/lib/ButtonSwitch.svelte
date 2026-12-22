@@ -1,18 +1,35 @@
-<script>
-  import { Button } from '@sveltestrap/sveltestrap';
+<script lang="ts">
+  import type { Snippet } from 'svelte';
+  import { Button, type Color } from '@sveltestrap/sveltestrap';
 
-  export let assign_to;
-  export let value;
-  export let assign = true;
+  interface Props {
+    /** bound variable; set to `value` on click (if `assign` is true) */
+    assign_to?: unknown;
+    value: unknown;
+    assign?: boolean;
+    block?: boolean;
+    color?: Color;
+    disabled?: boolean;
+    size?: 'sm' | 'lg';
+    click?: (event: MouseEvent) => void;
+    class?: string;
+    children?: Snippet;
+  }
 
-  export let block = null;
-  export let color = 'secondary';
-  export let disabled = null;
-  export let size = null;
+  let {
+    assign_to = $bindable(),
+    value,
+    assign = true,
+    block,
+    color = 'secondary',
+    disabled,
+    size,
+    click = () => {},
+    class: className = '',
+    children,
+  }: Props = $props();
 
-  export let click = (event) => {};
-
-  function onclick(event) {
+  function onclick(event: MouseEvent) {
     click(event);
     if (assign) {
       assign_to = value;
@@ -28,7 +45,7 @@
   {color}
   {disabled}
   {size}
-  class={$$props.class}
+  class={className}
 >
-  <slot />
+  {@render children?.()}
 </Button>

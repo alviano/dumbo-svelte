@@ -13,4 +13,7 @@ export { default as PollingButton } from "./PollingButton.svelte";
 export { default as Popover } from "./Popover.svelte";
 export { default as Tooltip } from "./Tooltip.svelte";
 export { DOMPurifyConfig, RecordsCallbacks, Utils } from "./utils";
+export type { RecordCallback, SnackbarProps, ToMapOptions } from "./utils";
 export { keydown } from "./stores";
+export type { KeyBinding, KeyboardEventWithUKey } from "./stores";
+export type { ToastPosition, ToastProps } from "./ToastManager";

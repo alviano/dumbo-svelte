@@ -7,6 +7,16 @@
 
 
 import { writable, type Writable } from "svelte/store";
+
+export type ToastPosition = 'is-top-right' | 'is-top-left' | 'is-bottom-right' | 'is-bottom-left';
+
+export interface ToastProps {
+  html_body?: boolean;
+  header_font_size?: string;
+  body_font_size?: string;
+  [key: string]: unknown;
+}
+
 export const toasts: Writable<NlpToastMessage[]> = writable([]);
 
 export class NlpToastMessage {
@@ -18,7 +28,7 @@ export class NlpToastMessage {
     public color: string,
     public autoHide: boolean = false,
     public position: string,
-    public props: object,
+    public props: ToastProps,
   ) {}
   setId = (id: number) => (this.id = id);
   dismiss = () => this._manager.dismiss(this);
@@ -34,7 +44,10 @@ class ToastManager {
     this._toasts.set(this.toasts);
   };
   dismiss = (toast: NlpToastMessage) => {
-    let idx = this.toasts.indexOf(toast);
+    const idx = this.toasts.indexOf(toast);
+    if (idx < 0) {
+      return;
+    }
     this.toasts.splice(idx, 1);
     this._toasts.set(this.toasts);
   };
@@ -48,6 +61,6 @@ export const toast = (
   title: string,
   body: string | undefined = undefined,
   autoHide: boolean = true,
-  props: object = {},
+  props: ToastProps = {},
 ) =>
   manager.add(new NlpToastMessage(manager, title, body, color, autoHide, position, props));

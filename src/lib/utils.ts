@@ -1,7 +1,7 @@
 import Alert from "$lib/Alert.svelte";
 import Confirm from "$lib/Confirm.svelte";
 import DOMPurify from 'isomorphic-dompurify';
-import renderMathInElement from 'katex/dist/contrib/auto-render.mjs';
+import renderMathInElement from 'katex/contrib/auto-render';
 import newUniqueId from 'locally-unique-id-generator';
 import { sha256 } from "js-sha256";
 import MarkdownIt from 'markdown-it';
@@ -10,8 +10,8 @@ import {Base64} from "js-base64";
 import highlight from "highlight.js";
 import {asp} from "$lib/highlight_asp";
 import fromCharCodes from "string-from-charcodes";
-import {mount} from "svelte";
-import {toast} from "$lib/ToastManager";
+import {mount, unmount, type ComponentProps} from "svelte";
+import {toast, type ToastPosition, type ToastProps} from "$lib/ToastManager";
 import ToastManager from "$lib/ToastManager.svelte";
 
 highlight.registerLanguage("asp", asp);
@@ -21,7 +21,7 @@ const markdownIt = new MarkdownIt({
     if (lang && highlight.getLanguage(lang)) {
       try {
         return `<pre class="language-${lang}"><code class="language-${lang}">${highlight.highlight(str, { language: lang }).value}</code></pre>`;
-      } catch (__) { /* empty */ }
+      } catch { /* empty */ }
     }
 
     return '';  // use external default escaping
@@ -36,61 +36,72 @@ export class DOMPurifyConfig {
   PURIFY_ALLOWED_TAGS: string[] = [];
   PURIFY_ALLOWED_ATTR: string[] = [];
 
-  constructor(consts: object) {
-    for (const key in this) {
+  constructor(consts: Partial<DOMPurifyConfig> = {}) {
+    // copy only the known settings
+    for (const key of Object.keys(this) as (keyof DOMPurifyConfig)[]) {
       if (key in consts) {
-        const { [key]: value } = consts;
-        // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-        // @ts-ignore
-        this[key] = value;
+        (this as Record<string, unknown>)[key] = consts[key];
       }
     }
   }
 }
 
+export interface ToMapOptions<T, V> {
+  /** value stored for the first object with a given key (default: the object itself) */
+  initial?: (obj: T) => V;
+  /** value stored when another object with the same key is found (default: the last object) */
+  reduce?: (previous: V, obj: T) => V;
+}
+
+export interface SnackbarProps extends ToastProps {
+  position?: ToastPosition;
+  /** a bootstrap color (info, success, ...) or the name of a bootstrap icon */
+  color?: string;
+  body?: string;
+  autohide?: boolean;
+}
+
 export class Utils {
-  static to_map(list, key, options: any = {}) {
-    options.initial =
-      options.initial ||
-      function (obj) {
-        return obj;
-      };
-    options.reduce =
-      options.reduce ||
-      function (res, obj) {
-        return obj;
-      };
-    return list.reduce(function (map, obj) {
+  static to_map<T, K extends keyof T, V = T>(list: T[], key: K, options: ToMapOptions<T, V> = {}): Map<T[K], V> {
+    const initial = options.initial || ((obj: T) => obj as unknown as V);
+    const reduce = options.reduce || ((_previous: V, obj: T) => obj as unknown as V);
+    return list.reduce((map, obj) => {
       if (!map.has(obj[key])) {
-        map.set(obj[key], options.initial(obj));
+        map.set(obj[key], initial(obj));
       } else {
-        map.set(obj[key], options.reduce(map.get(obj[key]), obj));
+        map.set(obj[key], reduce(map.get(obj[key]) as V, obj));
       }
       return map;
-    }, new Map());
+    }, new Map<T[K], V>());
   }
 
-  static to_index_map(list, key, start_index = 0) {
+  static to_index_map<T, K extends keyof T>(list: T[], key: K, start_index = 0): Map<T[K], number> {
     return Utils.to_map(list, key, {
       initial: () => start_index++,
     });
   }
 
-  static patch(list, patched_data, key, callback) {
-    patched_data = Utils.to_map(patched_data, key);
-    for (const i in list) {
-      if (list[i][key] in patched_data) {
-        const record = patched_data[list[i][key]];
-        Object.keys(record).forEach((field) => {
+  /** for each element of `list` with a matching `key` in `patched_data`, call `callback` on every other field of the patch */
+  static patch<T, K extends keyof T>(
+    list: T[],
+    patched_data: T[],
+    key: K,
+    callback: (index: number, record: T, field: string) => void,
+  ) {
+    const patches = Utils.to_map(patched_data, key);
+    list.forEach((element, index) => {
+      const record = patches.get(element[key]);
+      if (record !== undefined) {
+        Object.keys(record as object).forEach((field) => {
           if (field !== key) {
-            callback(i, record, field);
+            callback(index, record, field);
           }
         });
       }
-    }
+    });
   }
 
-  static sha256_digest(message) {
+  static sha256_digest(message: string) {
     const hash = sha256.create();
     hash.update(message);
     return hash.hex();
@@ -108,8 +119,8 @@ export class Utils {
     });
   }
 
-  private static __toast_managers = new Set();
-  static snackbar(message: string, props = {}) {
+  private static __toast_managers = new Set<ToastPosition>();
+  static snackbar(message: string, props: SnackbarProps = {}) {
     const position = props.position || 'is-top-right';
     const color = props.color || 'info';
     const body = props.body;
@@ -124,20 +135,20 @@ export class Utils {
       });
     }
 
-    toast(position, color, message, body, true, {...props});
+    toast(position, color, message, body, props.autohide ?? true, {...props});
   }
 
-  static confirm(props) {
-    mount(Confirm, {
+  static confirm(props: Omit<ComponentProps<typeof Confirm>, 'onclosed'>) {
+    const component = mount(Confirm, {
       target: document.body,
-      props,
+      props: {...props, onclosed: () => unmount(component)},
     });
   }
 
-  static alert(props) {
-    mount(Alert, {
+  static alert(props: Omit<ComponentProps<typeof Alert>, 'onclosed'>) {
+    const component = mount(Alert, {
       target: document.body,
-      props,
+      props: {...props, onclosed: () => unmount(component)},
     });
   }
 
@@ -154,11 +165,12 @@ export class Utils {
     const protocol_regex = new RegExp('^(?:[a-z]+:)?//', 'i');
     DOMPurify.addHook('afterSanitizeAttributes', (node) => {
       if ('href' in node) {
-        const href = node.href;
+        const link = node as HTMLAnchorElement;
+        const href = link.href;
         if (accepted_prefixes.some((prefix) => href.startsWith(prefix))) {
-          node.target = '_blank';
-        } else if (!href.startsWith(config.DOMAIN) && protocol_regex.test(href)) {
-          node.href = '#disabled:' + href;
+          link.target = '_blank';
+        } else if (protocol_regex.test(href) && !Utils.is_own_domain(href, config.DOMAIN)) {
+          link.href = '#disabled:' + href;
         }
       }
     });
@@ -175,10 +187,22 @@ export class Utils {
     return res;
   }
 
+  // DOMAIN may be a bare host (example.com) or a URL prefix (https://example.com)
+  static is_own_domain(href: string, domain: string) {
+    if (href.startsWith(domain)) {
+      return true;
+    }
+    try {
+      return new URL(href, 'https://' + domain).hostname === domain;
+    } catch {
+      return false;
+    }
+  }
+
   static latex() {
     const elems = document.getElementsByClassName('latex');
     Array.from(elems).forEach((e) => {
-      renderMathInElement(e, {
+      renderMathInElement(e as HTMLElement, {
         delimiters: [
           { left: '$$', right: '$$', display: true },
           { left: '$', right: '$', display: false },
@@ -190,17 +214,29 @@ export class Utils {
   }
 
   static add_copy_button(element: Element) {
-    const div = document.createElement("div");
     element.classList.add('position-relative', 'p-2');
+
+    const div = document.createElement('div');
+    div.className = 'position-absolute top-0 end-0';
+    div.style.zIndex = '1';
+
+    const button = document.createElement('button');
+    button.className = 'btn btn-secondary btn-sm';
+    button.type = 'button';
+    button.title = 'Copy to clipboard';
+    button.innerHTML = '<i class="bi-clipboard-plus"></i>';
+    // a listener, not an inline onclick, so that pages with a strict Content-Security-Policy work
+    button.addEventListener('click', () => navigator.clipboard.writeText(element.textContent ?? ''));
+
+    div.append(button);
     element.prepend(div);
-    div.outerHTML = '<div class="position-absolute top-0 end-0" style="z-index: 1;"><button class="btn btn-secondary btn-sm" onclick="navigator.clipboard.writeText(this.parentElement.parentElement.textContent)"><i class="bi-clipboard-plus"></i></button></div>';
   }
 
   static delay(time: number) {
     return new Promise(resolve => setTimeout(resolve, time));
   }
 
-  static compress(object: object) {
+  static compress(object: unknown) {
     const json = JSON.stringify(object);
     const encoded = Base64.encode(json);
     const binData = pako.deflate(encoded);
@@ -220,18 +256,23 @@ export class Utils {
 
 }
 
-export class RecordsCallbacks {
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type AnyRecord = Record<string, any>;
+
+export type RecordCallback<T> = (index: number, record: Partial<T>, fields: string[]) => void;
+
+export class RecordsCallbacks<T extends AnyRecord = AnyRecord> {
   key: string;
-  all = [];
-  key2index = new Map();
-  callbacks = new Map();
+  all: T[] = [];
+  key2index = new Map<unknown, number>();
+  callbacks = new Map<string, RecordCallback<T>>();
 
   constructor(key = 'uuid') {
     this.key = key;
 
     this.subscribe((index, record, fields) => {
       fields.forEach((field) => {
-        this.all[index][field] = record[field];
+        (this.all[index] as AnyRecord)[field] = record[field];
       });
     });
   }
@@ -240,37 +281,37 @@ export class RecordsCallbacks {
     return this.key2index.keys();
   }
 
-  with(records, reset = false) {
+  with(records: T[], reset = false) {
     if (reset) {
       this.all.length = 0;
     }
     this.all.push(...records);
-    this.key2index = Utils.to_index_map(this.all, this.key);
+    this.key2index = Utils.to_index_map(this.all as AnyRecord[], this.key);
     return this;
   }
 
-  subscribe(callback) {
+  subscribe(callback: RecordCallback<T>) {
     const id = newUniqueId();
     this.callbacks.set(id, callback);
     return () => this.callbacks.delete(id);
   }
 
-  trigger(key, record, fields = null) {
-    fields = fields || Object.keys(record);
+  trigger(key: unknown, record: Partial<T>, fields: string[] | null = null) {
+    const changed = fields || Object.keys(record);
     this.callbacks.forEach((callback) => {
-      callback(this.index_of(key), record, fields);
+      callback(this.index_of(key) as number, record, changed);
     });
   }
 
-  at(index) {
+  at(index: number) {
     return this.all[index];
   }
 
-  get(key) {
-    return this.all[this.index_of(key)];
+  get(key: unknown) {
+    return this.all[this.index_of(key) as number];
   }
 
-  index_of(key) {
+  index_of(key: unknown) {
     return this.key2index.get(key);
   }
 }

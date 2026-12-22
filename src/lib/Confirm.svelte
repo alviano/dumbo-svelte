@@ -1,17 +1,25 @@
-<script>
+<script lang="ts">
   import { Button, Modal, ModalBody, ModalFooter, ModalHeader } from '@sveltestrap/sveltestrap';
-  import newUniqueId from "locally-unique-id-generator";
+  import newUniqueId from 'locally-unique-id-generator';
 
-  export let message = 'Press OK or Cancel';
-  export let title = 'Confirm';
-  export let onconfirm = () => {
-    // do nothing
-  };
-  export let oncancel = () => {
-    // do nothing
-  };
+  interface Props {
+    message?: string;
+    title?: string;
+    onconfirm?: () => void;
+    oncancel?: () => void;
+    /** called once the closing animation has ended (used by Utils.confirm to unmount the dialog) */
+    onclosed?: () => void;
+  }
 
-  let isOpen = true;
+  let {
+    message = 'Press OK or Cancel',
+    title = 'Confirm',
+    onconfirm = () => {},
+    oncancel = () => {},
+    onclosed = () => {},
+  }: Props = $props();
+
+  let isOpen = $state(true);
   const close_button_id = newUniqueId();
 
   function ok() {
@@ -25,11 +33,11 @@
   }
 
   function get_focus() {
-    document.getElementById(close_button_id).focus();
+    document.getElementById(close_button_id)?.focus();
   }
 </script>
 
-<Modal {isOpen} toggle={cancel} on:open={() => get_focus()}>
+<Modal {isOpen} toggle={cancel} on:open={get_focus} on:close={onclosed}>
   <ModalHeader toggle={cancel}>{title}</ModalHeader>
   <ModalBody>{message}</ModalBody>
   <ModalFooter>

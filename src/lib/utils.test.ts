@@ -1,0 +1,142 @@
+import { describe, expect, it, vi } from 'vitest';
+import { DOMPurifyConfig, RecordsCallbacks, Utils } from './utils';
+import { toast, toasts, type NlpToastMessage } from './ToastManager';
+import { get } from 'svelte/store';
+
+const config = new DOMPurifyConfig({
+	DOMAIN: 'example.com',
+	PURIFY_EXTERNAL_LINK_PREFIXES: ['https://trusted.org/'],
+	PURIFY_ALLOWED_TAGS: 'a code em p pre span strong #text'.split(' '),
+	PURIFY_ALLOWED_ATTR: 'class href target'.split(' '),
+});
+
+describe('Utils.compress', () => {
+	it('round-trips objects, including non-ASCII text', () => {
+		const data = { name: 'perché €', list: [1, 2, { nested: true }], empty: null };
+		expect(Utils.uncompress(Utils.compress(data))).toEqual(data);
+	});
+});
+
+describe('Utils.to_map', () => {
+	const list = [
+		{ id: 'a', v: 1 },
+		{ id: 'b', v: 2 },
+		{ id: 'a', v: 3 },
+	];
+
+	it('keeps the last object by default', () => {
+		expect(Utils.to_map(list, 'id').get('a')).toEqual({ id: 'a', v: 3 });
+	});
+
+	it('supports custom initial and reduce functions', () => {
+		const sums = Utils.to_map(list, 'id', { initial: (o) => o.v, reduce: (s: number, o) => s + o.v });
+		expect([...sums]).toEqual([['a', 4], ['b', 2]]);
+	});
+
+	it('builds index maps', () => {
+		expect([...Utils.to_index_map([{ k: 'x' }, { k: 'y' }], 'k', 10)]).toEqual([['x', 10], ['y', 11]]);
+	});
+});
+
+describe('Utils.patch', () => {
+	it('calls the callback for every patched field of matching records', () => {
+		const list = [{ uuid: 'k1', v: 1, w: 1 }, { uuid: 'k2', v: 1, w: 1 }];
+		const callback = vi.fn((index: number, record: (typeof list)[0], field: string) => {
+			(list[index] as Record<string, unknown>)[field] = (record as Record<string, unknown>)[field];
+		});
+		Utils.patch(list, [{ uuid: 'k2', v: 5, w: 6 }], 'uuid', callback);
+		expect(callback).toHaveBeenCalledTimes(2);
+		expect(list).toEqual([{ uuid: 'k1', v: 1, w: 1 }, { uuid: 'k2', v: 5, w: 6 }]);
+	});
+});
+
+describe('Utils.is_own_domain', () => {
+	it.each([
+		['https://example.com/page', 'example.com', true],
+		['//example.com/page', 'example.com', true],
+		['https://example.com/page', 'https://example.com', true],
+		['https://evil.com/example.com', 'example.com', false],
+		['https://example.com.evil.io/', 'example.com', false],
+	])('%s on %s → %s', (href, domain, expected) => {
+		expect(Utils.is_own_domain(href, domain)).toBe(expected);
+	});
+});
+
+describe('Utils.dom_purify', () => {
+	it('removes tags that are not allowed', () => {
+		expect(Utils.dom_purify('<p>ok<script>alert(1)</script></p>', config)).toBe('<p>ok</p>');
+	});
+
+	it('keeps links to the own domain', () => {
+		expect(Utils.dom_purify('<a href="https://example.com/x">x</a>', config)).toBe('<a href="https://example.com/x">x</a>');
+	});
+
+	it('opens trusted external links in a new tab', () => {
+		expect(Utils.dom_purify('<a href="https://trusted.org/x">x</a>', config)).toContain('target="_blank"');
+	});
+
+	it('disables other external links', () => {
+		expect(Utils.dom_purify('<a href="https://other.org/x">x</a>', config)).toContain('href="#disabled:https://other.org/x"');
+	});
+});
+
+describe('Utils.render_markdown', () => {
+	it('highlights ASP code blocks', () => {
+		const html = Utils.render_markdown('```asp\na :- not b.\n```', config);
+		expect(html).toContain('class="language-asp"');
+		expect(html).toContain('<span class="hljs-keyword">not</span>');
+	});
+
+	it('renders inline markdown', () => {
+		expect(Utils.render_inline_markdown('**bold**', config)).toBe('<strong>bold</strong>');
+	});
+});
+
+describe('Utils misc', () => {
+	it('abbreviates long strings', () => {
+		expect(Utils.abbreviate('abcdef', 4)).toBe('abc…');
+		expect(Utils.abbreviate('abc', 4)).toBe('abc');
+	});
+
+	it('computes sha256 digests', () => {
+		expect(Utils.sha256_digest('abc')).toBe('ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad');
+	});
+
+	it('adds a copy button without inline handlers', async () => {
+		const writeText = vi.fn(() => Promise.resolve());
+		Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+		const pre = document.createElement('pre');
+		pre.textContent = 'code';
+		Utils.add_copy_button(pre);
+		const button = pre.querySelector('button')!;
+		expect(button.getAttribute('onclick')).toBeNull();
+		button.click();
+		expect(writeText).toHaveBeenCalledWith('code');
+	});
+});
+
+describe('RecordsCallbacks', () => {
+	it('updates records and notifies subscribers', () => {
+		const records = new RecordsCallbacks().with([{ uuid: 'a', v: 1 }, { uuid: 'b', v: 2 }]);
+		const seen: unknown[] = [];
+		const unsubscribe = records.subscribe((index, record, fields) => seen.push([index, fields]));
+		records.trigger('b', { v: 3 });
+		expect(records.get('b')).toEqual({ uuid: 'b', v: 3 });
+		expect(seen).toEqual([[1, ['v']]]);
+		unsubscribe();
+		records.trigger('a', { v: 4 });
+		expect(seen).toHaveLength(1);
+		expect([...records.keys]).toEqual(['a', 'b']);
+	});
+});
+
+describe('toast manager', () => {
+	it('ignores dismissing a toast twice', () => {
+		toast('is-top-right', 'info', 'one');
+		toast('is-top-right', 'info', 'two');
+		const [first] = get(toasts) as NlpToastMessage[];
+		first.dismiss();
+		first.dismiss();
+		expect(get(toasts).map((t) => t.title)).toEqual(['two']);
+	});
+});

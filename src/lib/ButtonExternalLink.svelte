@@ -1,11 +1,11 @@
-<script>
-  import { Button, Icon } from '@sveltestrap/sveltestrap';
+<script lang="ts">
+  import type { Snippet } from 'svelte';
+  import { Button, Icon, type Color } from '@sveltestrap/sveltestrap';
 
-  export let color = 'secondary';
-  export let href = '#';
+  let { color = 'secondary', href = '#', class: className = '', children }: { color?: Color, href?: string, class?: string, children?: Snippet } = $props();
 </script>
 
-<Button {color} {href} target="_blank" rel="noreferrer" class={$$props.class}>
+<Button {color} {href} target="_blank" rel="noreferrer" class={className}>
   <Icon name="link-45deg" class="me-1" />
-  <slot />
+  {@render children?.()}
 </Button>

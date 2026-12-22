@@ -1,12 +1,13 @@
-<script>
+<script lang="ts">
   import { Breadcrumb, BreadcrumbItem } from '@sveltestrap/sveltestrap';
   import InternalLink from '$lib/InternalLink.svelte';
 
-  export let path = [['home', '/']];
+  /** pairs of [label, href]; a falsy href renders a plain label */
+  let { path = [['home', '/']], class: className = '' }: { path?: [string, string | null | undefined][], class?: string } = $props();
 </script>
 
 {#if path}
-  <Breadcrumb class={$$props.class}>
+  <Breadcrumb class={className}>
     {#each path as [key, value]}
       <BreadcrumbItem>
         {#if value}

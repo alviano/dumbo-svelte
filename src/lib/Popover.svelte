@@ -7,11 +7,16 @@
   const random_id = newUniqueId();
   $: _id = id || random_id;
 
+  /** @type {string | null} */
   export let value = null;
+  /** @type {'left' | 'top' | 'bottom' | 'right' | 'auto'} */
   export let placement = 'top';
+  /** @type {'click' | 'hover' | 'focus'} */
   export let trigger = 'hover';
   export let title = '';
-  export let isOpen = null;
+  /** @type {boolean | undefined} */
+  export let isOpen = undefined;
+  /** @type {boolean | null} */
   export let block = null;
 </script>
 
