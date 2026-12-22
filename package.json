@@ -1,6 +1,12 @@
 {
 	"name": "dumbo-svelte",
 	"version": "0.3.1",
+	"description": "General purpose Svelte 5 components and utilities, built on sveltestrap",
+	"license": "Apache-2.0",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/alviano/dumbo-svelte.git"
+	},
 	"scripts": {
 		"dev": "vite dev",
 		"build": "svelte-kit sync && svelte-package",
