@@ -1,6 +1,5 @@
 <script lang="ts">
 	import { Button, Modal, ModalBody, ModalFooter, ModalHeader } from '@sveltestrap/sveltestrap';
-	import newUniqueId from 'locally-unique-id-generator';
 
 	interface Props {
 		message?: string;
@@ -20,7 +19,7 @@
 	}: Props = $props();
 
 	let isOpen = $state(true);
-	const close_button_id = newUniqueId();
+	const close_button_id = $props.id();
 
 	function ok() {
 		isOpen = false;

@@ -74,3 +74,14 @@ test('tooltip shows its value', async ({ page }) => {
 test('latex is rendered with KaTeX', async ({ page }) => {
 	await expect(page.getByTestId('latex').locator('.katex')).toHaveCount(2);
 });
+
+test('internal links are plain links; Alt+click opens a new tab', async ({ page }) => {
+	await expect(page.locator('a.d-none')).toHaveCount(0);
+	const home = page.locator('.breadcrumb a', { hasText: 'home' });
+	const [popup] = await Promise.all([
+		page.waitForEvent('popup'),
+		home.click({ modifiers: ['Alt'] })
+	]);
+	await expect(popup).toHaveURL(/localhost:4173\/$/);
+	await expect(page).toHaveURL(/localhost:4173\/$/);
+});

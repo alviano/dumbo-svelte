@@ -1,8 +1,9 @@
 name: CI
 
 on:
+  # pull requests are checked by the pull_request event; pushing their branch does not run CI twice
   push:
-    branches: ['**']
+    branches: [main]
     tags: ['v*']
   pull_request:
 
@@ -22,7 +23,19 @@ jobs:
       - run: npm run lint
       - run: npm run check
       - run: npx vitest run
-      - run: npx playwright install --with-deps chromium
+      - name: Get the Playwright version
+        id: playwright
+        run: echo "version=$(node -p 'require("@playwright/test/package.json").version')" >> "$GITHUB_OUTPUT"
+      - name: Cache the Playwright browser
+        id: playwright-cache
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}
+      - if: steps.playwright-cache.outputs.cache-hit != 'true'
+        run: npx playwright install --with-deps chromium
+      - if: steps.playwright-cache.outputs.cache-hit == 'true'
+        run: npx playwright install-deps chromium # system libraries are not cached
       - run: npm test
         env:
           CI: true

@@ -1,7 +1,6 @@
 import Alert from './Alert.svelte';
 import Confirm from './Confirm.svelte';
 import DOMPurify from 'isomorphic-dompurify';
-import newUniqueId from 'locally-unique-id-generator';
 import { sha256 } from 'js-sha256';
 import MarkdownIt from 'markdown-it';
 import { deflate, inflate } from 'pako';
@@ -9,7 +8,6 @@ import { Base64 } from 'js-base64';
 // the 36 most common languages; apps can register more on the shared 'highlight.js/lib/core' instance
 import highlight from 'highlight.js/lib/common';
 import { asp } from './highlight_asp.js';
-import fromCharCodes from 'string-from-charcodes';
 import { mount, unmount, type ComponentProps } from 'svelte';
 import { toast, type ToastPosition, type ToastProps } from './ToastManager.js';
 import ToastManager from './ToastManager.svelte';
@@ -83,7 +81,8 @@ export class Utils {
 
 	static to_index_map<T, K extends keyof T>(list: T[], key: K, start_index = 0): Map<T[K], number> {
 		return Utils.to_map(list, key, {
-			initial: () => start_index++
+			initial: () => start_index++,
+			reduce: (first) => (start_index++, first) // duplicate keys keep their first index
 		});
 	}
 
@@ -259,7 +258,8 @@ export class Utils {
 	static uncompress(base64data: string) {
 		const binData = Base64.toUint8Array(base64data);
 		const encoded = inflate(binData);
-		const json = Base64.decode(fromCharCodes(encoded));
+		// the deflated data is the ASCII text of a base64 string
+		const json = Base64.decode(new TextDecoder().decode(encoded));
 		return JSON.parse(json);
 	}
 
@@ -278,6 +278,7 @@ export class RecordsCallbacks<T extends AnyRecord = AnyRecord> {
 	all: T[] = [];
 	key2index = new Map<unknown, number>();
 	callbacks = new Map<string, RecordCallback<T>>();
+	private next_subscription = 0;
 
 	constructor(key = 'uuid') {
 		this.key = key;
@@ -293,25 +294,34 @@ export class RecordsCallbacks<T extends AnyRecord = AnyRecord> {
 		return this.key2index.keys();
 	}
 
+	/** add records (after removing the current ones if `reset`); a duplicate key keeps its first record */
 	with(records: T[], reset = false) {
 		if (reset) {
 			this.all.length = 0;
+			this.key2index.clear();
 		}
-		this.all.push(...records);
-		this.key2index = Utils.to_index_map(this.all as AnyRecord[], this.key);
+		// index only the new records, instead of the whole list
+		for (const record of records) {
+			const key = record[this.key];
+			if (!this.key2index.has(key)) {
+				this.key2index.set(key, this.all.length);
+			}
+			this.all.push(record);
+		}
 		return this;
 	}
 
 	subscribe(callback: RecordCallback<T>) {
-		const id = newUniqueId();
+		const id = String(this.next_subscription++);
 		this.callbacks.set(id, callback);
 		return () => this.callbacks.delete(id);
 	}
 
 	trigger(key: unknown, record: Partial<T>, fields: string[] | null = null) {
 		const changed = fields || Object.keys(record);
+		const index = this.index_of(key) as number;
 		this.callbacks.forEach((callback) => {
-			callback(this.index_of(key) as number, record, changed);
+			callback(index, record, changed);
 		});
 	}
 

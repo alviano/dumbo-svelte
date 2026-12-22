@@ -111,7 +111,7 @@
 	},
 	"peerDependencies": {
 		"@sveltestrap/sveltestrap": "^7.0.0",
-		"svelte": "^5.0.0"
+		"svelte": "^5.20.0"
 	},
 	"dependencies": {
 		"highlight.js": "^11.13.0",
@@ -119,10 +119,8 @@
 		"js-base64": "^3.9.11",
 		"js-sha256": "^1.1.0",
 		"katex": "^0.19.1",
-		"locally-unique-id-generator": "^0.1.8",
 		"markdown-it": "^15.2.0",
-		"pako": "^3.0.3",
-		"string-from-charcodes": "^2.0.1"
+		"pako": "^3.0.3"
 	},
 	"devDependencies": {
 		"@eslint/js": "^10.0.1",

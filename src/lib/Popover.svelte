@@ -1,7 +1,6 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import { Popover } from '@sveltestrap/sveltestrap';
-	import newUniqueId from 'locally-unique-id-generator';
 
 	interface Props {
 		/** id of an element inside the content to attach to; by default the content is wrapped in a span */
@@ -30,7 +29,7 @@
 		children
 	}: Props = $props();
 
-	const random_id = newUniqueId();
+	const random_id = $props.id();
 	const target = $derived(id || random_id);
 </script>
 
