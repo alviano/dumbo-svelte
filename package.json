@@ -1,85 +1,151 @@
 {
 	"name": "dumbo-svelte",
-	"version": "0.3.1",
+	"version": "0.4.0",
+	"description": "General purpose Svelte 5 components and utilities, built on sveltestrap",
+	"license": "Apache-2.0",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/alviano/dumbo-svelte.git"
+	},
+	"type": "module",
+	"files": [
+		"dist"
+	],
+	"svelte": "./dist/src/index.js",
+	"types": "./dist/types/index.d.ts",
+	"exports": {
+		".": {
+			"types": "./dist/types/index.d.ts",
+			"svelte": "./dist/src/index.js"
+		},
+		"./package.json": "./package.json",
+		"./Alert.svelte": {
+			"types": "./dist/types/Alert.d.svelte.ts",
+			"svelte": "./dist/src/Alert.svelte"
+		},
+		"./AutoHideBadge.svelte": {
+			"types": "./dist/types/AutoHideBadge.d.svelte.ts",
+			"svelte": "./dist/src/AutoHideBadge.svelte"
+		},
+		"./Breadcrumb.svelte": {
+			"types": "./dist/types/Breadcrumb.d.svelte.ts",
+			"svelte": "./dist/src/Breadcrumb.svelte"
+		},
+		"./ButtonExternalLink.svelte": {
+			"types": "./dist/types/ButtonExternalLink.d.svelte.ts",
+			"svelte": "./dist/src/ButtonExternalLink.svelte"
+		},
+		"./ButtonInternalLink.svelte": {
+			"types": "./dist/types/ButtonInternalLink.d.svelte.ts",
+			"svelte": "./dist/src/ButtonInternalLink.svelte"
+		},
+		"./ButtonSwitch.svelte": {
+			"types": "./dist/types/ButtonSwitch.d.svelte.ts",
+			"svelte": "./dist/src/ButtonSwitch.svelte"
+		},
+		"./Calendar.svelte": {
+			"types": "./dist/types/Calendar.d.svelte.ts",
+			"svelte": "./dist/src/Calendar.svelte"
+		},
+		"./Confirm.svelte": {
+			"types": "./dist/types/Confirm.d.svelte.ts",
+			"svelte": "./dist/src/Confirm.svelte"
+		},
+		"./ExternalLink.svelte": {
+			"types": "./dist/types/ExternalLink.d.svelte.ts",
+			"svelte": "./dist/src/ExternalLink.svelte"
+		},
+		"./InternalLink.svelte": {
+			"types": "./dist/types/InternalLink.d.svelte.ts",
+			"svelte": "./dist/src/InternalLink.svelte"
+		},
+		"./Keybindings.svelte": {
+			"types": "./dist/types/Keybindings.d.svelte.ts",
+			"svelte": "./dist/src/Keybindings.svelte"
+		},
+		"./PollingButton.svelte": {
+			"types": "./dist/types/PollingButton.d.svelte.ts",
+			"svelte": "./dist/src/PollingButton.svelte"
+		},
+		"./Popover.svelte": {
+			"types": "./dist/types/Popover.d.svelte.ts",
+			"svelte": "./dist/src/Popover.svelte"
+		},
+		"./ToastManager.svelte": {
+			"types": "./dist/types/ToastManager.d.svelte.ts",
+			"svelte": "./dist/src/ToastManager.svelte"
+		},
+		"./ToastManager": {
+			"types": "./dist/types/ToastManager.d.ts",
+			"default": "./dist/src/ToastManager.js"
+		},
+		"./Tooltip.svelte": {
+			"types": "./dist/types/Tooltip.d.svelte.ts",
+			"svelte": "./dist/src/Tooltip.svelte"
+		},
+		"./highlight_asp": {
+			"types": "./dist/types/highlight_asp.d.ts",
+			"default": "./dist/src/highlight_asp.js"
+		},
+		"./stores": {
+			"types": "./dist/types/stores.d.ts",
+			"default": "./dist/src/stores.js"
+		},
+		"./utils": {
+			"types": "./dist/types/utils.d.ts",
+			"default": "./dist/src/utils.js"
+		}
+	},
 	"scripts": {
+		"prepare": "svelte-kit sync || echo \"\"",
 		"dev": "vite dev",
 		"build": "svelte-kit sync && svelte-package",
-		"prepublishOnly": "echo 'Did you mean to publish `./package/`, instead of `./`?' && exit 1",
 		"test": "playwright test",
 		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
 		"check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
 		"test:unit": "vitest",
-		"lint": "prettier --plugin-search-dir . --check . && eslint .",
-		"format": "prettier --plugin-search-dir . --write ."
+		"lint": "prettier --check . && eslint .",
+		"format": "prettier --write .",
+		"prepack": "npm run build"
+	},
+	"peerDependencies": {
+		"@sveltestrap/sveltestrap": "^7.0.0",
+		"svelte": "^5.0.0"
+	},
+	"dependencies": {
+		"highlight.js": "^11.13.0",
+		"isomorphic-dompurify": "^4.10.0",
+		"js-base64": "^3.9.11",
+		"js-sha256": "^1.1.0",
+		"katex": "^0.19.1",
+		"locally-unique-id-generator": "^0.1.8",
+		"markdown-it": "^15.2.0",
+		"pako": "^3.0.3",
+		"string-from-charcodes": "^2.0.1"
 	},
 	"devDependencies": {
-		"@playwright/test": "^1.58.2",
-		"@sveltejs/adapter-auto": "^7.0.0",
-		"@sveltejs/kit": "^2.50.2",
-		"@sveltejs/package": "^2.5.7",
-		"@types/dompurify": "^3.2.0",
-		"@types/katex": "^0.16.8",
-		"@types/markdown-it": "^14.1.2",
-		"@types/pako": "^2.0.4",
-		"@typescript-eslint/eslint-plugin": "^8.55.0",
-		"@typescript-eslint/parser": "^8.55.0",
-		"eslint": "^9.39.2",
-		"eslint-config-prettier": "^10.1.8",
-		"prettier": "^3.8.1",
-		"prettier-plugin-svelte": "^3.4.1",
-		"sass": "^1.97.3",
-		"svelte-check": "^4.3.6",
-		"tslib": "^2.8.1",
-		"typescript": "^5.9.3",
-		"vite": "7.3.1",
-		"vitest": "4.0.18"
-	},
-	"type": "module",
-	"dependencies": {
-		"@sveltejs/vite-plugin-svelte": "^6.2.4",
-		"@sveltestrap/sveltestrap": "^7.1.0",
-		"codemirror": "^6.0.2",
-		"dompurify": "3.3.1",
-		"eslint-plugin-svelte": "^3.15.0",
-		"highlight.js": "^11.11.1",
-		"isomorphic-dompurify": "^3.0.0-rc.2",
-		"js-base64": "^3.7.8",
-		"js-sha256": "^0.11.1",
-		"katex": "0.16.33",
-		"locally-unique-id-generator": "^0.1.8",
-		"markdown-it": "^14.1.1",
-		"pako": "^2.1.0",
-		"string-from-charcodes": "^2.0.1",
-		"svelte": "5.53.3",
-		"svelte-package": "^0.0.2"
-	},
-	"overrides": {
-	  "cookie": "^0.7.0"
-	},
-	"exports": {
-		".": {
-			"svelte": "./index.js"
-		},
-		"./package.json": "./package.json",
-		"./Alert.svelte": "./Alert.svelte",
-		"./AutoHideBadge.svelte": "./AutoHideBadge.svelte",
-		"./Breadcrumb.svelte": "./Breadcrumb.svelte",
-		"./ButtonExternalLink.svelte": "./ButtonExternalLink.svelte",
-		"./ButtonInternalLink.svelte": "./ButtonInternalLink.svelte",
-		"./ButtonSwitch.svelte": "./ButtonSwitch.svelte",
-		"./Calendar.svelte": "./Calendar.svelte",
-		"./Confirm.svelte": "./Confirm.svelte",
-		"./ExternalLink.svelte": "./ExternalLink.svelte",
-		"./InternalLink.svelte": "./InternalLink.svelte",
-		"./Keybindings.svelte": "./Keybindings.svelte",
-		"./PollingButton.svelte": "./PollingButton.svelte",
-		"./Popover.svelte": "./Popover.svelte",
-		"./ToastManager.svelte": "./ToastManager.svelte",
-		"./ToastManager.ts": "./ToastManager.ts",
-		"./Tooltip.svelte": "./Tooltip.svelte",
-		"./highlight_asp": "./highlight_asp.js",
-		"./stores": "./stores.js",
-		"./utils": "./utils.js"
-	},
-	"svelte": "./index.js"
+		"@eslint/js": "^10.0.1",
+		"@playwright/test": "^1.66.1",
+		"@sveltejs/adapter-auto": "^10.0.0",
+		"@sveltejs/kit": "^3.6.0",
+		"@sveltejs/package": "^4.0.1",
+		"@sveltejs/vite-plugin-svelte": "^7.4.0",
+		"@sveltestrap/sveltestrap": "^7.2.0",
+		"@types/markdown-it": "^14.2.0",
+		"@types/node": "^26.6.12",
+		"eslint": "^10.17.0",
+		"eslint-config-prettier": "^10.2.0",
+		"eslint-plugin-svelte": "^3.24.1",
+		"globals": "^17.15.1",
+		"jsdom": "^31.3.0",
+		"prettier": "^3.10.3",
+		"prettier-plugin-svelte": "^4.2.0",
+		"svelte": "^5.63.0",
+		"svelte-check": "^4.8.2",
+		"tslib": "^2.9.1",
+		"typescript": "~6.0.3",
+		"typescript-eslint": "^8.77.0",
+		"vite": "^8.4.5",
+		"vitest": "^5.1.2"
+	}
 }

@@ -1,32 +1,40 @@
-<script>
-  import { Button, Modal, ModalBody, ModalFooter, ModalHeader } from '@sveltestrap/sveltestrap';
-  import newUniqueId from 'locally-unique-id-generator';
+<script lang="ts">
+	import { Button, Modal, ModalBody, ModalFooter, ModalHeader } from '@sveltestrap/sveltestrap';
+	import newUniqueId from 'locally-unique-id-generator';
 
-  export let message = 'Press OK';
-  export let title = 'Alert';
-  export let onclose = () => {
-    // do nothing
-  };
+	interface Props {
+		message?: string;
+		title?: string;
+		/** called when the user closes the dialog */
+		onclose?: () => void;
+		/** called once the closing animation has ended (used by Utils.alert to unmount the dialog) */
+		onclosed?: () => void;
+	}
 
-  let isOpen = true;
-  let close_button_id = newUniqueId();
+	let {
+		message = 'Press OK',
+		title = 'Alert',
+		onclose = () => {},
+		onclosed = () => {}
+	}: Props = $props();
 
-  function close() {
-    isOpen = false;
-    onclose();
-  }
+	let isOpen = $state(true);
+	const close_button_id = newUniqueId();
 
-  function get_focus() {
-    document.getElementById(close_button_id).focus();
-  }
+	function close() {
+		isOpen = false;
+		onclose();
+	}
+
+	function get_focus() {
+		document.getElementById(close_button_id)?.focus();
+	}
 </script>
 
-<Modal {isOpen} toggle={close} on:open={() => get_focus()}>
-  <ModalHeader toggle={close}>{title}</ModalHeader>
-  <ModalBody>{message}</ModalBody>
-  <ModalFooter>
-    <Button id={close_button_id} color="primary" on:click={close}>
-      Close
-    </Button>
-  </ModalFooter>
+<Modal {isOpen} toggle={close} on:open={get_focus} on:close={onclosed}>
+	<ModalHeader toggle={close}>{title}</ModalHeader>
+	<ModalBody>{message}</ModalBody>
+	<ModalFooter>
+		<Button id={close_button_id} color="primary" onclick={close}>Close</Button>
+	</ModalFooter>
 </Modal>

@@ -1,39 +1,47 @@
-<script>
-  import { Button, Modal, ModalBody, ModalFooter, ModalHeader } from '@sveltestrap/sveltestrap';
-  import newUniqueId from "locally-unique-id-generator";
+<script lang="ts">
+	import { Button, Modal, ModalBody, ModalFooter, ModalHeader } from '@sveltestrap/sveltestrap';
+	import newUniqueId from 'locally-unique-id-generator';
 
-  export let message = 'Press OK or Cancel';
-  export let title = 'Confirm';
-  export let onconfirm = () => {
-    // do nothing
-  };
-  export let oncancel = () => {
-    // do nothing
-  };
+	interface Props {
+		message?: string;
+		title?: string;
+		onconfirm?: () => void;
+		oncancel?: () => void;
+		/** called once the closing animation has ended (used by Utils.confirm to unmount the dialog) */
+		onclosed?: () => void;
+	}
 
-  let isOpen = true;
-  const close_button_id = newUniqueId();
+	let {
+		message = 'Press OK or Cancel',
+		title = 'Confirm',
+		onconfirm = () => {},
+		oncancel = () => {},
+		onclosed = () => {}
+	}: Props = $props();
 
-  function ok() {
-    isOpen = false;
-    onconfirm();
-  }
+	let isOpen = $state(true);
+	const close_button_id = newUniqueId();
 
-  function cancel() {
-    isOpen = false;
-    oncancel();
-  }
+	function ok() {
+		isOpen = false;
+		onconfirm();
+	}
 
-  function get_focus() {
-    document.getElementById(close_button_id).focus();
-  }
+	function cancel() {
+		isOpen = false;
+		oncancel();
+	}
+
+	function get_focus() {
+		document.getElementById(close_button_id)?.focus();
+	}
 </script>
 
-<Modal {isOpen} toggle={cancel} on:open={() => get_focus()}>
-  <ModalHeader toggle={cancel}>{title}</ModalHeader>
-  <ModalBody>{message}</ModalBody>
-  <ModalFooter>
-    <Button id={close_button_id} color="secondary" on:click={cancel}>Cancel</Button>
-    <Button color="primary" on:click={ok}>OK</Button>
-  </ModalFooter>
+<Modal {isOpen} toggle={cancel} on:open={get_focus} on:close={onclosed}>
+	<ModalHeader toggle={cancel}>{title}</ModalHeader>
+	<ModalBody>{message}</ModalBody>
+	<ModalFooter>
+		<Button id={close_button_id} color="secondary" onclick={cancel}>Cancel</Button>
+		<Button color="primary" onclick={ok}>OK</Button>
+	</ModalFooter>
 </Modal>

@@ -1,8 +1,10 @@
-<script>
-    import Icon from 'svelte-awesome/components/Icon.svelte';
-	import {externalLink} from 'svelte-awesome/icons';
+<script lang="ts">
+	import type { Snippet } from 'svelte';
+	import { Icon } from '@sveltestrap/sveltestrap';
 
-    export let href = '#';
+	let { href = '#', children }: { href?: string; children?: Snippet } = $props();
 </script>
 
-<a {href} target="_blank" rel="noreferrer"><slot></slot><Icon data={externalLink} class="ms-1" /></a>
+<a {href} target="_blank" rel="noreferrer">
+	{@render children?.()}<Icon name="box-arrow-up-right" class="ms-1" />
+</a>
