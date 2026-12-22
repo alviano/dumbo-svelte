@@ -1,6 +1,11 @@
 <script lang="ts">
+	import 'bootstrap/dist/css/bootstrap.min.css';
+	import 'bootstrap-icons/font/bootstrap-icons.min.css';
+	import 'highlight.js/styles/atom-one-light.min.css';
+	import 'katex/dist/katex.min.css';
 	import '../app.css';
 	import { onMount } from 'svelte';
+	import { resolve } from '$app/paths';
 	import {
 		AutoHideBadge,
 		Breadcrumb,
@@ -38,11 +43,14 @@ a("foo",bar,0). #inf not [ ] 0b01
 \`\`\`
 `;
 
+	const math = 'Inline $e^{i\\pi} + 1 = 0$ and display $$\\sum_{k=1}^{n} k = \\frac{n(n+1)}{2}$$';
+
 	let choice = $state('left');
 	let last_action = $state('none');
 
 	onMount(() => {
 		[...document.getElementsByTagName('pre')].forEach(Utils.add_copy_button);
+		Utils.latex();
 		keydown.update((bindings) => [
 			...bindings,
 			[
@@ -63,7 +71,7 @@ a("foo",bar,0). #inf not [ ] 0b01
 	<h1>dumbo-svelte</h1>
 	<Breadcrumb
 		path={[
-			['home', '/'],
+			['home', resolve('/')],
 			['demo', null]
 		]}
 	/>
@@ -133,9 +141,15 @@ a("foo",bar,0). #inf not [ ] 0b01
 		<ExternalLink href="https://svelte.dev">svelte.dev</ExternalLink>
 		<Tooltip value="A tooltip">hover me (tooltip)</Tooltip>
 		<Popover title="Popover title">
-			<span>hover me (popover)</span><span slot="value">Popover body</span>
+			hover me (popover)
+			{#snippet value()}<em>Popover</em> body{/snippet}
 		</Popover>
 	</div>
+
+	<h2 class="h4 mt-4">Math</h2>
+	<p class="latex" data-testid="latex">
+		{math}
+	</p>
 
 	<div class="position-relative border mt-4 p-2">
 		<AutoHideBadge color="info">badge</AutoHideBadge>

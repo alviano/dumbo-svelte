@@ -1,6 +1,6 @@
 {
 	"name": "dumbo-svelte",
-	"version": "0.4.0",
+	"version": "0.5.0",
 	"description": "General purpose Svelte 5 components and utilities, built on sveltestrap",
 	"license": "Apache-2.0",
 	"repository": {
@@ -106,7 +106,8 @@
 		"test:unit": "vitest",
 		"lint": "prettier --check . && eslint .",
 		"format": "prettier --write .",
-		"prepack": "npm run build"
+		"prepack": "npm run build",
+		"build:demo": "vite build"
 	},
 	"peerDependencies": {
 		"@sveltestrap/sveltestrap": "^7.0.0",
@@ -126,13 +127,15 @@
 	"devDependencies": {
 		"@eslint/js": "^10.0.1",
 		"@playwright/test": "^1.66.1",
-		"@sveltejs/adapter-auto": "^10.0.0",
+		"@sveltejs/adapter-static": "^4.0.2",
 		"@sveltejs/kit": "^3.6.0",
 		"@sveltejs/package": "^4.0.1",
 		"@sveltejs/vite-plugin-svelte": "^7.4.0",
 		"@sveltestrap/sveltestrap": "^7.2.0",
 		"@types/markdown-it": "^14.2.0",
 		"@types/node": "^26.6.12",
+		"bootstrap": "^5.3.9",
+		"bootstrap-icons": "^1.13.2",
 		"eslint": "^10.17.0",
 		"eslint-config-prettier": "^10.2.0",
 		"eslint-plugin-svelte": "^3.24.1",

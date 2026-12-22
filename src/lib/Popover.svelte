@@ -1,44 +1,59 @@
-<script>
+<script lang="ts">
+	import type { Snippet } from 'svelte';
 	import { Popover } from '@sveltestrap/sveltestrap';
 	import newUniqueId from 'locally-unique-id-generator';
 
-	export let id = null;
+	interface Props {
+		/** id of an element inside the content to attach to; by default the content is wrapped in a span */
+		id?: string;
+		/** popover body: text, or a snippet for rich content */
+		value?: string | Snippet;
+		/** popover header: text, or a snippet for rich content */
+		title?: string | Snippet;
+		placement?: 'left' | 'top' | 'bottom' | 'right' | 'auto';
+		trigger?: 'click' | 'hover' | 'focus';
+		isOpen?: boolean;
+		block?: boolean;
+		class?: string;
+		children?: Snippet;
+	}
+
+	let {
+		id,
+		value,
+		title,
+		placement = 'top',
+		trigger = 'hover',
+		isOpen,
+		block = false,
+		class: className = '',
+		children
+	}: Props = $props();
 
 	const random_id = newUniqueId();
-	$: _id = id || random_id;
-
-	/** @type {string | null} */
-	export let value = null;
-	/** @type {'left' | 'top' | 'bottom' | 'right' | 'auto'} */
-	export let placement = 'top';
-	/** @type {'click' | 'hover' | 'focus'} */
-	export let trigger = 'hover';
-	export let title = '';
-	/** @type {boolean | undefined} */
-	export let isOpen = undefined;
-	/** @type {boolean | null} */
-	export let block = null;
+	const target = $derived(id || random_id);
 </script>
 
 {#if id}
-	<slot class={block ? 'd-block' : 'd-inline-block'} />
+	{@render children?.()}
 {:else}
-	<span id={_id} class={block ? 'd-block' : 'd-inline-block'}>
-		<slot />
+	<span id={target} class={block ? 'd-block' : 'd-inline-block'}>
+		{@render children?.()}
 	</span>
 {/if}
-<Popover target={_id} {placement} {trigger} {isOpen} class={$$props.class}>
+<Popover {target} {placement} {trigger} {isOpen} class={className}>
+	<!-- sveltestrap's Popover only accepts a rich title through a legacy slot -->
 	<span slot="title">
-		{#if title}
-			{title}
+		{#if typeof title === 'function'}
+			{@render title()}
 		{:else}
-			<slot name="title" />
+			{title}
 		{/if}
 	</span>
 
-	{#if value}
-		{value}
+	{#if typeof value === 'function'}
+		{@render value()}
 	{:else}
-		<slot name="value" />
+		{value}
 	{/if}
 </Popover>

@@ -1,13 +1,13 @@
 import Alert from './Alert.svelte';
 import Confirm from './Confirm.svelte';
 import DOMPurify from 'isomorphic-dompurify';
-import renderMathInElement from 'katex/contrib/auto-render';
 import newUniqueId from 'locally-unique-id-generator';
 import { sha256 } from 'js-sha256';
 import MarkdownIt from 'markdown-it';
 import { deflate, inflate } from 'pako';
 import { Base64 } from 'js-base64';
-import highlight from 'highlight.js';
+// the 36 most common languages; apps can register more on the shared 'highlight.js/lib/core' instance
+import highlight from 'highlight.js/lib/common';
 import { asp } from './highlight_asp.js';
 import fromCharCodes from 'string-from-charcodes';
 import { mount, unmount, type ComponentProps } from 'svelte';
@@ -205,8 +205,13 @@ export class Utils {
 		}
 	}
 
-	static latex() {
+	/** render the math inside elements with class `latex`; KaTeX is loaded on first use */
+	static async latex() {
 		const elems = document.getElementsByClassName('latex');
+		if (elems.length === 0) {
+			return;
+		}
+		const { default: renderMathInElement } = await import('katex/contrib/auto-render');
 		Array.from(elems).forEach((e) => {
 			renderMathInElement(e as HTMLElement, {
 				delimiters: [

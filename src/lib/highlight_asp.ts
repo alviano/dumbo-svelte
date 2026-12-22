@@ -1,4 +1,4 @@
-import highlight from 'highlight.js';
+import highlight from 'highlight.js/lib/core';
 
 export function asp() {
 	return {

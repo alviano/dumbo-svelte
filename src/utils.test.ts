@@ -114,6 +114,11 @@ describe('Utils.render_markdown', () => {
 		expect(html).toContain('<span class="hljs-keyword">not</span>');
 	});
 
+	it('highlights common languages', () => {
+		const html = Utils.render_markdown('```python\ndef f():\n    return 1\n```', config);
+		expect(html).toContain('<span class="hljs-keyword">def</span>');
+	});
+
 	it('renders inline markdown', () => {
 		expect(Utils.render_inline_markdown('**bold**', config)).toBe('<strong>bold</strong>');
 	});

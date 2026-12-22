@@ -1,22 +1,28 @@
-<script>
+<script lang="ts">
+	import type { Snippet } from 'svelte';
 	import { Tooltip } from '@sveltestrap/sveltestrap';
 	import newUniqueId from 'locally-unique-id-generator';
 
-	const id = newUniqueId();
+	interface Props {
+		/** tooltip text, or a snippet for rich content */
+		value?: string | Snippet;
+		placement?: 'left' | 'top' | 'bottom' | 'right';
+		class?: string;
+		children?: Snippet;
+	}
 
-	/** @type {string | null} */
-	export let value = null;
-	/** @type {'left' | 'top' | 'bottom' | 'right'} */
-	export let placement = 'right';
+	let { value, placement = 'right', class: className = '', children }: Props = $props();
+
+	const id = newUniqueId();
 </script>
 
 <span {id}>
-	<slot />
+	{@render children?.()}
 </span>
-<Tooltip target={id} {placement} class={$$props.class}>
-	{#if value}
-		{value}
+<Tooltip target={id} {placement} class={className}>
+	{#if typeof value === 'function'}
+		{@render value()}
 	{:else}
-		<slot name="value" />
+		{value}
 	{/if}
 </Tooltip>
