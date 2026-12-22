@@ -1,17 +1,16 @@
-@import url('https://fonts.googleapis.com/css2?family=Paytone+One&family=Rock+Salt&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Paytone+One&display=swap');
+@import 'tailwindcss';
+@plugin 'daisyui';
 
-h1,
-h2,
-h3,
-h4,
-h5,
-h6 {
-	font-family: 'Paytone One', sans-serif;
-}
-
-.popover,
-.tooltip {
-	pointer-events: none;
+@layer base {
+	h1,
+	h2,
+	h3,
+	h4,
+	h5,
+	h6 {
+		font-family: 'Paytone One', sans-serif;
+	}
 }
 
 @media print {
@@ -21,10 +20,5 @@ h6 {
 
 	pre {
 		border: none !important;
-	}
-
-	.grecaptcha-badge,
-	.offcanvas {
-		visibility: hidden;
 	}
 }

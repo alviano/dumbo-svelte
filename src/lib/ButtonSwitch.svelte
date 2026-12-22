@@ -1,6 +1,6 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
-	import { Button, type Color } from '@sveltestrap/sveltestrap';
+	import { BUTTON_COLORS, BUTTON_SIZES, type Color, type Size } from './colors.js';
 
 	interface Props {
 		/** bound variable; set to `value` on click (if `assign` is true) */
@@ -10,7 +10,7 @@
 		block?: boolean;
 		color?: Color;
 		disabled?: boolean;
-		size?: 'sm' | 'lg';
+		size?: Size;
 		click?: (event: MouseEvent) => void;
 		class?: string;
 		children?: Snippet;
@@ -21,13 +21,15 @@
 		value,
 		assign = true,
 		block,
-		color = 'secondary',
+		color,
 		disabled,
 		size,
 		click = () => {},
 		class: className = '',
 		children
 	}: Props = $props();
+
+	const active = $derived(assign_to === value);
 
 	function onclick(event: MouseEvent) {
 		click(event);
@@ -37,15 +39,19 @@
 	}
 </script>
 
-<Button
-	active={assign_to === value}
-	outline={assign_to !== value}
-	{onclick}
-	{block}
-	{color}
+<button
+	type="button"
+	class={[
+		'btn',
+		color && BUTTON_COLORS[color],
+		size && BUTTON_SIZES[size],
+		block && 'btn-block',
+		active ? 'btn-active' : 'btn-outline',
+		className
+	]}
+	aria-pressed={active}
 	{disabled}
-	{size}
-	class={className}
+	{onclick}
 >
 	{@render children?.()}
-</Button>
+</button>

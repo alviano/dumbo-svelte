@@ -14,17 +14,17 @@ const cases = [
 	{
 		name: 'a component',
 		code: "import { ButtonSwitch } from 'dumbo-svelte'; console.log(ButtonSwitch);",
-		forbidden: heavy
+		forbidden: [...heavy, 'svelte-sonner']
 	},
 	{
 		name: 'compress',
 		code: "import { compress, uncompress } from 'dumbo-svelte'; console.log(compress, uncompress);",
-		forbidden: ['markdown-it', 'highlight.js', 'dompurify', 'js-sha256', 'katex', '@sveltestrap']
+		forbidden: ['markdown-it', 'highlight.js', 'dompurify', 'js-sha256', 'katex']
 	},
 	{
 		name: 'compress (subpath)',
 		code: "import { compress, uncompress } from 'dumbo-svelte/compress'; console.log(compress, uncompress);",
-		forbidden: ['markdown-it', 'highlight.js', 'dompurify', 'js-sha256', 'katex', '@sveltestrap']
+		forbidden: ['markdown-it', 'highlight.js', 'dompurify', 'js-sha256', 'katex']
 	},
 	{
 		name: 'snackbar',
@@ -34,7 +34,7 @@ const cases = [
 	{
 		name: 'render_markdown',
 		code: "import { render_markdown } from 'dumbo-svelte'; console.log(render_markdown);",
-		forbidden: ['pako', 'js-sha256', 'katex', '@sveltestrap']
+		forbidden: ['pako', 'js-sha256', 'katex']
 	},
 	{
 		name: 'Utils (everything)',

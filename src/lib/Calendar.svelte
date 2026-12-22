@@ -34,4 +34,4 @@
 	);
 </script>
 
-<iframe class="w-100 {className}" title="Calendar" src={url} width="800" height="200"></iframe>
+<iframe class="w-full {className}" title="Calendar" src={url} width="800" height="200"></iframe>

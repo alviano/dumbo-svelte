@@ -1,20 +1,13 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
-	import { Badge, type Color } from '@sveltestrap/sveltestrap';
+	import { BADGE_COLORS, type Color } from './colors.js';
 
-	let { color = 'secondary', children }: { color?: Color; children?: Snippet } = $props();
-
-	let is_mouse_over = $state(false);
+	let { color = 'neutral', children }: { color?: Color; children?: Snippet } = $props();
 </script>
 
-<div
-	class="position-absolute end-0"
-	style="z-index: 1"
-	role="status"
-	onmouseenter={() => (is_mouse_over = true)}
-	onmouseleave={() => (is_mouse_over = false)}
->
-	<Badge {color} class={is_mouse_over ? 'opacity-0' : 'opacity-75'}>
+<!-- the badge fades out on mouse over, uncovering what is below it -->
+<div class="group absolute right-0 z-[1]" role="status">
+	<span class="badge {BADGE_COLORS[color]} opacity-75 transition-opacity group-hover:opacity-0">
 		{@render children?.()}
-	</Badge>
+	</span>
 </div>

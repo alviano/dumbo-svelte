@@ -1,6 +1,6 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
-	import { Button, Progress, type Color } from '@sveltestrap/sveltestrap';
+	import { BUTTON_COLORS, PROGRESS_COLORS, type Color } from './colors.js';
 	import Tooltip from './Tooltip.svelte';
 
 	type Measure = 'seconds' | 'minutes' | 'hours';
@@ -19,7 +19,7 @@
 		interval,
 		ticks = $bindable(0),
 		measure = 'seconds',
-		color = 'secondary',
+		color,
 		click = () => {},
 		children
 	}: Props = $props();
@@ -47,9 +47,17 @@
 	});
 </script>
 
-<Button block {color} {onclick}>
+<button
+	type="button"
+	class="btn btn-block h-auto flex-col gap-1 py-2 {color ? BUTTON_COLORS[color] : ''}"
+	{onclick}
+>
 	{@render children?.()}
-	<Tooltip value="Auto click in {interval - ticks} {measure}...">
-		<Progress striped {color} value={ticks} max={interval} />
+	<Tooltip value="Auto click in {interval - ticks} {measure}..." placement="bottom" class="w-full">
+		<progress
+			class="progress w-full {color ? PROGRESS_COLORS[color] : ''}"
+			value={ticks}
+			max={interval}
+		></progress>
 	</Tooltip>
-</Button>
+</button>

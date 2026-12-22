@@ -1,7 +1,19 @@
 import { describe, expect, it, vi } from 'vitest';
 import { DOMPurifyConfig, RecordsCallbacks, Utils } from './lib/utils.js';
-import { toast, toasts, type NlpToastMessage } from './lib/ToastManager.js';
-import { get } from 'svelte/store';
+import { snackbar } from './lib/dialogs.js';
+import HtmlDescription from './lib/HtmlDescription.svelte';
+
+const sonner = vi.hoisted(() => {
+	const toast = Object.assign(vi.fn(), {
+		info: vi.fn(),
+		success: vi.fn(),
+		warning: vi.fn(),
+		error: vi.fn()
+	});
+	return { toast, Toaster: () => {} };
+});
+vi.mock('svelte-sonner', () => sonner);
+vi.mock('svelte', async (original) => ({ ...(await original()), mount: vi.fn() }));
 
 const config = new DOMPurifyConfig({
 	DOMAIN: 'example.com',
@@ -194,14 +206,32 @@ describe('RecordsCallbacks', () => {
 	});
 });
 
-describe('toast manager', () => {
-	it('ignores dismissing a toast twice', () => {
-		toast('is-top-right', 'info', 'one');
-		toast('is-top-right', 'info', 'two');
-		const [first] = get(toasts) as NlpToastMessage[];
-		first.dismiss();
-		first.dismiss();
-		expect(get(toasts).map((t) => t.title)).toEqual(['two']);
+describe('snackbar', () => {
+	it('maps its options to svelte-sonner', async () => {
+		const { mount } = await import('svelte');
+		snackbar('saved');
+		expect(sonner.toast.info).toHaveBeenLastCalledWith('saved', {
+			position: 'top-right',
+			duration: undefined
+		});
+
+		snackbar('sticky', { color: 'warning', position: 'bottom-left', autohide: false, body: 'b' });
+		expect(sonner.toast.warning).toHaveBeenLastCalledWith('sticky', {
+			position: 'bottom-left',
+			duration: Number.POSITIVE_INFINITY,
+			description: 'b'
+		});
+
+		snackbar('plain', { color: 'default', body: '<u>x</u>', html_body: true });
+		expect(sonner.toast).toHaveBeenLastCalledWith('plain', {
+			position: 'top-right',
+			duration: undefined,
+			description: HtmlDescription,
+			componentProps: { html: '<u>x</u>' }
+		});
+
+		// the Toaster is mounted once
+		expect(mount).toHaveBeenCalledTimes(1);
 	});
 });
 

@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { Breadcrumb, BreadcrumbItem } from '@sveltestrap/sveltestrap';
 	import InternalLink from './InternalLink.svelte';
 
 	/** pairs of [label, href]; a falsy href renders a plain label */
@@ -10,15 +9,17 @@
 </script>
 
 {#if path}
-	<Breadcrumb class={className}>
-		{#each path as [key, value], index (index)}
-			<BreadcrumbItem>
-				{#if value}
-					<InternalLink href={value}>{key}</InternalLink>
-				{:else}
-					{key}
-				{/if}
-			</BreadcrumbItem>
-		{/each}
-	</Breadcrumb>
+	<nav class="breadcrumbs text-sm {className}" aria-label="breadcrumb">
+		<ul>
+			{#each path as [key, value], index (index)}
+				<li>
+					{#if value}
+						<InternalLink href={value}>{key}</InternalLink>
+					{:else}
+						<span aria-current={index === path.length - 1 ? 'page' : undefined}>{key}</span>
+					{/if}
+				</li>
+			{/each}
+		</ul>
+	</nav>
 {/if}

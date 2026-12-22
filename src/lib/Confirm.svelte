@@ -1,12 +1,11 @@
 <script lang="ts">
-	import { Button, Modal, ModalBody, ModalFooter, ModalHeader } from '@sveltestrap/sveltestrap';
-
 	interface Props {
 		message?: string;
 		title?: string;
 		onconfirm?: () => void;
+		/** called when the dialog is closed without confirming (Cancel, Escape, or a click outside) */
 		oncancel?: () => void;
-		/** called once the closing animation has ended (used by Utils.confirm to unmount the dialog) */
+		/** called once the dialog is closed (used by show_confirm to unmount the dialog) */
 		onclosed?: () => void;
 	}
 
@@ -18,29 +17,37 @@
 		onclosed = () => {}
 	}: Props = $props();
 
-	let isOpen = $state(true);
-	const close_button_id = $props.id();
+	let dialog: HTMLDialogElement;
+	let cancel_button: HTMLButtonElement;
 
-	function ok() {
-		isOpen = false;
-		onconfirm();
-	}
+	$effect(() => {
+		dialog.showModal();
+		cancel_button.focus();
+	});
 
-	function cancel() {
-		isOpen = false;
-		oncancel();
-	}
-
-	function get_focus() {
-		document.getElementById(close_button_id)?.focus();
+	function onDialogClose() {
+		if (dialog.returnValue === 'ok') {
+			onconfirm();
+		} else {
+			oncancel();
+		}
+		onclosed();
 	}
 </script>
 
-<Modal {isOpen} toggle={cancel} on:open={get_focus} on:close={onclosed}>
-	<ModalHeader toggle={cancel}>{title}</ModalHeader>
-	<ModalBody>{message}</ModalBody>
-	<ModalFooter>
-		<Button id={close_button_id} color="secondary" onclick={cancel}>Cancel</Button>
-		<Button color="primary" onclick={ok}>OK</Button>
-	</ModalFooter>
-</Modal>
+<dialog bind:this={dialog} class="modal" onclose={onDialogClose}>
+	<div class="modal-box">
+		<form method="dialog">
+			<button class="btn btn-sm btn-circle btn-ghost absolute top-2 right-2" aria-label="Close">
+				✕
+			</button>
+		</form>
+		<h3 class="text-lg font-bold">{title}</h3>
+		<p class="py-4">{message}</p>
+		<form method="dialog" class="modal-action">
+			<button bind:this={cancel_button} class="btn" value="cancel">Cancel</button>
+			<button class="btn btn-primary" value="ok">OK</button>
+		</form>
+	</div>
+	<form method="dialog" class="modal-backdrop"><button tabindex="-1">close</button></form>
+</dialog>
