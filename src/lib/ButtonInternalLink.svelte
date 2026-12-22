@@ -1,5 +1,5 @@
 <script lang="ts">
-	import InternalLink, { type InternalLinkProps } from '$lib/InternalLink.svelte';
+	import InternalLink, { type InternalLinkProps } from './InternalLink.svelte';
 
 	let props: Omit<InternalLinkProps, 'role'> = $props();
 </script>

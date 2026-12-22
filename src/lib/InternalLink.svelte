@@ -46,17 +46,7 @@
 </script>
 
 {#if role === 'button'}
-	<Button
-		{href}
-		{block}
-		{color}
-		{disabled}
-		{outline}
-		{size}
-		{title}
-		on:click={onclick}
-		class={className}
-	>
+	<Button {href} {block} {color} {disabled} {outline} {size} {title} {onclick} class={className}>
 		{@render children?.()}
 	</Button>
 {:else}

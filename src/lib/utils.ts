@@ -1,18 +1,18 @@
-import Alert from '$lib/Alert.svelte';
-import Confirm from '$lib/Confirm.svelte';
+import Alert from './Alert.svelte';
+import Confirm from './Confirm.svelte';
 import DOMPurify from 'isomorphic-dompurify';
 import renderMathInElement from 'katex/contrib/auto-render';
 import newUniqueId from 'locally-unique-id-generator';
 import { sha256 } from 'js-sha256';
 import MarkdownIt from 'markdown-it';
-import pako from 'pako';
+import { deflate, inflate } from 'pako';
 import { Base64 } from 'js-base64';
 import highlight from 'highlight.js';
-import { asp } from '$lib/highlight_asp';
+import { asp } from './highlight_asp.js';
 import fromCharCodes from 'string-from-charcodes';
 import { mount, unmount, type ComponentProps } from 'svelte';
-import { toast, type ToastPosition, type ToastProps } from '$lib/ToastManager';
-import ToastManager from '$lib/ToastManager.svelte';
+import { toast, type ToastPosition, type ToastProps } from './ToastManager.js';
+import ToastManager from './ToastManager.svelte';
 
 highlight.registerLanguage('asp', asp);
 
@@ -247,13 +247,13 @@ export class Utils {
 	static compress(object: unknown) {
 		const json = JSON.stringify(object);
 		const encoded = Base64.encode(json);
-		const binData = pako.deflate(encoded);
+		const binData = deflate(encoded);
 		return Base64.fromUint8Array(binData);
 	}
 
 	static uncompress(base64data: string) {
 		const binData = Base64.toUint8Array(base64data);
-		const encoded = pako.inflate(binData);
+		const encoded = inflate(binData);
 		const json = Base64.decode(fromCharCodes(encoded));
 		return JSON.parse(json);
 	}

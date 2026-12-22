@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import { Button, Progress, type Color } from '@sveltestrap/sveltestrap';
-	import Tooltip from '$lib/Tooltip.svelte';
+	import Tooltip from './Tooltip.svelte';
 
 	type Measure = 'seconds' | 'minutes' | 'hours';
 
@@ -47,7 +47,7 @@
 	});
 </script>
 
-<Button block {color} on:click={onclick}>
+<Button block {color} {onclick}>
 	{@render children?.()}
 	<Tooltip value="Auto click in {interval - ticks} {measure}...">
 		<Progress striped {color} value={ticks} max={interval} />

@@ -8,7 +8,7 @@
 	// - support icons in addition to colors
 
 	import { Icon, Toast, ToastBody, ToastHeader } from '@sveltestrap/sveltestrap';
-	import { toasts, type ToastPosition } from './ToastManager';
+	import { toasts, type ToastPosition } from './ToastManager.js';
 
 	let { position = 'is-bottom-right' }: { position?: ToastPosition } = $props();
 

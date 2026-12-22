@@ -40,7 +40,7 @@
 <Button
 	active={assign_to === value}
 	outline={assign_to !== value}
-	on:click={onclick}
+	{onclick}
 	{block}
 	{color}
 	{disabled}

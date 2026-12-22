@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { keydown } from './stores';
+	import { keydown } from './stores.js';
 
 	function onkeydown(event: KeyboardEvent) {
 		// don't interfere with combinations of keys

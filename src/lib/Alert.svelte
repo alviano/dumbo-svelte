@@ -35,6 +35,6 @@
 	<ModalHeader toggle={close}>{title}</ModalHeader>
 	<ModalBody>{message}</ModalBody>
 	<ModalFooter>
-		<Button id={close_button_id} color="primary" on:click={close}>Close</Button>
+		<Button id={close_button_id} color="primary" onclick={close}>Close</Button>
 	</ModalFooter>
 </Modal>

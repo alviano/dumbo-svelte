@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { Breadcrumb, BreadcrumbItem } from '@sveltestrap/sveltestrap';
-	import InternalLink from '$lib/InternalLink.svelte';
+	import InternalLink from './InternalLink.svelte';
 
 	/** pairs of [label, href]; a falsy href renders a plain label */
 	let {

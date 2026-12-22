@@ -13,7 +13,7 @@
 		Tooltip,
 		Utils,
 		keydown
-	} from '$lib';
+	} from '../lib';
 
 	const purify_config = new DOMPurifyConfig({
 		PURIFY_LOG_ERRORS: true,
@@ -74,8 +74,9 @@ a("foo",bar,0). #inf not [ ] 0b01
 		class="btn btn-primary"
 		onclick={() =>
 			Utils.alert({ message: 'This is an alert', onclose: () => (last_action = 'alert closed') })}
-		>Alert</button
 	>
+		Alert
+	</button>
 	<button
 		class="btn btn-primary"
 		onclick={() =>
@@ -83,8 +84,10 @@ a("foo",bar,0). #inf not [ ] 0b01
 				message: 'Are you sure?',
 				onconfirm: () => (last_action = 'confirmed'),
 				oncancel: () => (last_action = 'cancelled')
-			})}>Confirm</button
+			})}
 	>
+		Confirm
+	</button>
 
 	<h2 class="h4 mt-4">Snackbars</h2>
 	<button
@@ -94,8 +97,10 @@ a("foo",bar,0). #inf not [ ] 0b01
 				position: 'is-bottom-right',
 				body: '<u>html</u> body',
 				html_body: true
-			})}>Bottom right</button
+			})}
 	>
+		Bottom right
+	</button>
 	<button
 		class="btn btn-primary"
 		onclick={() =>
@@ -103,8 +108,10 @@ a("foo",bar,0). #inf not [ ] 0b01
 				color: 'emoji-sunglasses',
 				position: 'is-top-left',
 				header_font_size: '200%'
-			})}>Top left</button
+			})}
 	>
+		Top left
+	</button>
 	<button
 		class="btn btn-primary"
 		onclick={() =>
@@ -112,8 +119,10 @@ a("foo",bar,0). #inf not [ ] 0b01
 				color: 'warning',
 				position: 'is-bottom-left',
 				autohide: false
-			})}>Sticky</button
+			})}
 	>
+		Sticky
+	</button>
 
 	<h2 class="h4 mt-4">Buttons and links</h2>
 	<ButtonSwitch bind:assign_to={choice} value="left">Left</ButtonSwitch>
@@ -123,9 +132,9 @@ a("foo",bar,0). #inf not [ ] 0b01
 		<ButtonExternalLink href="https://svelte.dev">Svelte</ButtonExternalLink>
 		<ExternalLink href="https://svelte.dev">svelte.dev</ExternalLink>
 		<Tooltip value="A tooltip">hover me (tooltip)</Tooltip>
-		<Popover title="Popover title"
-			><span>hover me (popover)</span><span slot="value">Popover body</span></Popover
-		>
+		<Popover title="Popover title">
+			<span>hover me (popover)</span><span slot="value">Popover body</span>
+		</Popover>
 	</div>
 
 	<div class="position-relative border mt-4 p-2">

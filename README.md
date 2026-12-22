@@ -9,6 +9,7 @@ npm install dumbo-svelte @sveltestrap/sveltestrap
 ```
 
 `svelte` (5.x) and `@sveltestrap/sveltestrap` (7.x) are peer dependencies.
+Server-side rendering needs Node.js 22.22 or later (a requirement of `isomorphic-dompurify`).
 The components expect Bootstrap and Bootstrap Icons CSS to be loaded by the page, for example:
 
 ```html

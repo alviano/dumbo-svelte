@@ -41,7 +41,7 @@
 	<ModalHeader toggle={cancel}>{title}</ModalHeader>
 	<ModalBody>{message}</ModalBody>
 	<ModalFooter>
-		<Button id={close_button_id} color="secondary" on:click={cancel}>Cancel</Button>
-		<Button color="primary" on:click={ok}>OK</Button>
+		<Button id={close_button_id} color="secondary" onclick={cancel}>Cancel</Button>
+		<Button color="primary" onclick={ok}>OK</Button>
 	</ModalFooter>
 </Modal>

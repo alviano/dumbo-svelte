@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
-import { DOMPurifyConfig, RecordsCallbacks, Utils } from './utils';
-import { toast, toasts, type NlpToastMessage } from './ToastManager';
+import { DOMPurifyConfig, RecordsCallbacks, Utils } from './lib/utils.js';
+import { toast, toasts, type NlpToastMessage } from './lib/ToastManager.js';
 import { get } from 'svelte/store';
 
 const config = new DOMPurifyConfig({
@@ -14,6 +14,12 @@ describe('Utils.compress', () => {
 	it('round-trips objects, including non-ASCII text', () => {
 		const data = { name: 'perché €', list: [1, 2, { nested: true }], empty: null };
 		expect(Utils.uncompress(Utils.compress(data))).toEqual(data);
+	});
+
+	it('reads strings compressed by earlier versions (zlib format)', () => {
+		// produced with Node's zlib, independently of pako
+		const legacy = 'eJxLrfQqjQw3zPHMys9Mdg+rjDTKcikMdslMLyzP9HH2KvXMKkjyDS6vjIgwsAUAaKIP0Q==';
+		expect(Utils.uncompress(legacy)).toEqual({ name: 'perché €', n: [1, 2] });
 	});
 });
 
