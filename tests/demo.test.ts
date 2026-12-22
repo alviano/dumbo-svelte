@@ -58,7 +58,30 @@ test('button switch updates the bound value', async ({ page }) => {
 	await expect(page.getByTestId('choice')).toHaveText('right');
 });
 
-test('named slots still work in Popover', async ({ page }) => {
+test('popover shows a text title and a snippet body', async ({ page }) => {
 	await page.getByText('hover me (popover)').hover();
-	await expect(page.locator('.popover')).toContainText('Popover body');
+	const popover = page.locator('.popover');
+	await expect(popover.locator('.popover-header')).toHaveText('Popover title');
+	await expect(popover.locator('.popover-body em')).toHaveText('Popover');
+	await expect(popover).toContainText('Popover body');
+});
+
+test('tooltip shows its value', async ({ page }) => {
+	await page.getByText('hover me (tooltip)').hover();
+	await expect(page.locator('.tooltip')).toContainText('A tooltip');
+});
+
+test('latex is rendered with KaTeX', async ({ page }) => {
+	await expect(page.getByTestId('latex').locator('.katex')).toHaveCount(2);
+});
+
+test('internal links are plain links; Alt+click opens a new tab', async ({ page }) => {
+	await expect(page.locator('a.d-none')).toHaveCount(0);
+	const home = page.locator('.breadcrumb a', { hasText: 'home' });
+	const [popup] = await Promise.all([
+		page.waitForEvent('popup'),
+		home.click({ modifiers: ['Alt'] })
+	]);
+	await expect(popup).toHaveURL(/localhost:4173\/$/);
+	await expect(page).toHaveURL(/localhost:4173\/$/);
 });

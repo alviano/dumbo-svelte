@@ -1,8 +1,9 @@
 name: CI
 
 on:
+  # pull requests are checked by the pull_request event; pushing their branch does not run CI twice
   push:
-    branches: ['**']
+    branches: [main]
     tags: ['v*']
   pull_request:
 
@@ -22,7 +23,19 @@ jobs:
       - run: npm run lint
       - run: npm run check
       - run: npx vitest run
-      - run: npx playwright install --with-deps chromium
+      - name: Get the Playwright version
+        id: playwright
+        run: echo "version=$(node -p 'require("@playwright/test/package.json").version')" >> "$GITHUB_OUTPUT"
+      - name: Cache the Playwright browser
+        id: playwright-cache
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}
+      - if: steps.playwright-cache.outputs.cache-hit != 'true'
+        run: npx playwright install --with-deps chromium
+      - if: steps.playwright-cache.outputs.cache-hit == 'true'
+        run: npx playwright install-deps chromium # system libraries are not cached
       - run: npm test
         env:
           CI: true
@@ -35,7 +48,7 @@ jobs:
     runs-on: ubuntu-latest
     environment: npm
     permissions:
-      contents: read
+      contents: write # create the GitHub Release
       id-token: write # trusted publishing: npm exchanges the GitHub OIDC token, no NPM_TOKEN needed
     steps:
       - uses: actions/checkout@v5
@@ -54,3 +67,37 @@ jobs:
           fi
       - run: npm ci
       - run: npm publish # prepack builds dist/
+      - name: Create the GitHub Release
+        run: gh release create "$GITHUB_REF_NAME" --verify-tag --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+  pages:
+    # the demo page, at https://<owner>.github.io/<repository>/
+    if: github.ref == 'refs/heads/main'
+    needs: check
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    concurrency:
+      group: pages
+      cancel-in-progress: true
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build:demo
+        env:
+          BASE_PATH: /${{ github.event.repository.name }}
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: build
+      - id: deployment
+        uses: actions/deploy-pages@v5

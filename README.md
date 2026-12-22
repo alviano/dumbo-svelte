@@ -2,13 +2,15 @@
 
 General purpose Svelte 5 components and utilities, built on [sveltestrap](https://sveltestrap.js.org/) (Bootstrap 5).
 
+Live demo: https://alviano.github.io/dumbo-svelte/
+
 ## Installation
 
 ```bash
 npm install dumbo-svelte @sveltestrap/sveltestrap
 ```
 
-`svelte` (5.x) and `@sveltestrap/sveltestrap` (7.x) are peer dependencies.
+`svelte` (5.20 or later) and `@sveltestrap/sveltestrap` (7.x) are peer dependencies.
 Server-side rendering needs Node.js 22.22 or later (a requirement of `isomorphic-dompurify`).
 The components expect Bootstrap and Bootstrap Icons CSS to be loaded by the page, for example:
 
@@ -21,12 +23,24 @@ The components expect Bootstrap and Bootstrap Icons CSS to be loaded by the page
 ```
 
 `Utils.latex()` and `Utils.render_markdown()` also need the KaTeX and highlight.js stylesheets.
+Use the KaTeX stylesheet of the version installed with `dumbo-svelte` (0.19):
+
+```html
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.19/dist/katex.min.css" />
+<link
+	rel="stylesheet"
+	href="https://cdn.jsdelivr.net/npm/highlight.js@11/styles/atom-one-light.min.css"
+/>
+```
+
+With a bundler, the same stylesheets can be imported from `node_modules`, as the demo page does
+(`import 'katex/dist/katex.min.css'`).
 
 ## Components
 
 ```svelte
 <script lang="ts">
-	import { ButtonSwitch, InternalLink, Tooltip } from 'dumbo-svelte';
+	import { ButtonSwitch, InternalLink, Popover, Tooltip } from 'dumbo-svelte';
 
 	let mode = $state('list');
 </script>
@@ -37,6 +51,11 @@ The components expect Bootstrap and Bootstrap Icons CSS to be loaded by the page
 <Tooltip value="Back to the home page">
 	<InternalLink href="/">Home</InternalLink>
 </Tooltip>
+
+<Popover title="Shortcuts">
+	Keyboard
+	{#snippet value()}Press <kbd>H</kbd> for help{/snippet}
+</Popover>
 ```
 
 | Component                            | Purpose                                                                                         |
@@ -50,9 +69,7 @@ The components expect Bootstrap and Bootstrap Icons CSS to be loaded by the page
 | `Calendar`                           | Embedded Google Calendar agenda (`src` = calendar id, `ctz` = time zone, default `Europe/Rome`) |
 | `Keybindings`                        | Global single-key shortcuts, configured through the `keydown` store (see below)                 |
 | `PollingButton`                      | Button that clicks itself every `interval` `measure`s (seconds, minutes or hours)               |
-| `Popover`, `Tooltip`                 | Wrap content with a popover/tooltip; text via `value`/`title` or the `value`/`title` slots      |
-
-`Popover` and `Tooltip` still use named slots (`<span slot="value">…</span>`), which work from both legacy and runes components.
+| `Popover`, `Tooltip`                 | Wrap content with a popover/tooltip; `value` (and `title`) take a string or a snippet           |
 
 ## Utilities
 
@@ -79,7 +96,7 @@ const html = Utils.render_markdown(text, config);
 - `snackbar(message, props)`: toast notifications. `color` is a Bootstrap color or a Bootstrap Icons name; `position` is one of `is-top-right` (default), `is-top-left`, `is-bottom-right`, `is-bottom-left`; `body` is shown below the title (as HTML if `html_body: true`); `autohide` defaults to `true`; `header_font_size` and `body_font_size` change the text size.
 - `alert(props)`, `confirm(props)`: open a modal dialog, removed from the page once closed.
 - `render_markdown`, `render_inline_markdown`, `dom_purify`: Markdown (with syntax highlighting, including ASP) sanitized by DOMPurify. Links to `DOMAIN` are kept, links starting with one of `PURIFY_EXTERNAL_LINK_PREFIXES` open in a new tab, and other external links are disabled.
-- `latex()`: renders KaTeX math inside elements with class `latex`.
+- `latex()`: renders KaTeX math inside elements with class `latex`. KaTeX is loaded on first use, so `latex()` returns a promise.
 - `add_copy_button(element)`: adds a copy-to-clipboard button to an element (for example, each `<pre>`).
 - `compress(object)` / `uncompress(string)`: JSON to a compact base64 string and back.
 - `to_map`, `to_index_map`, `patch`, `sha256_digest`, `abbreviate`, `delay`, `remove_all_cookies`.
@@ -114,6 +131,16 @@ Handlers run only when nothing is focused and no modifier key is pressed; `Escap
 
 `dumbo-svelte/highlight_asp` exports a highlight.js language definition for Answer Set Programming (clingo syntax); `Utils.render_markdown` registers it as `asp`.
 
+`Utils.render_markdown` highlights the [common highlight.js languages](https://github.com/highlightjs/highlight.js/blob/main/SUPPORTED_LANGUAGES.md) and ASP.
+To highlight other languages, register them on the shared highlight.js instance:
+
+```ts
+import hljs from 'highlight.js/lib/core';
+import prolog from 'highlight.js/lib/languages/prolog';
+
+hljs.registerLanguage('prolog', prolog);
+```
+
 ## Development
 
 ```bash
@@ -123,4 +150,7 @@ npm run check        # type checking
 npm run test:unit    # unit tests (vitest)
 npm test             # browser tests (playwright; run `npx playwright install chromium` once)
 npm run build        # package src/lib into dist/
+npm run build:demo   # static demo site into build/
 ```
+
+Pushing to `main` deploys the demo to GitHub Pages; pushing a `v*` tag publishes to npm and creates a GitHub Release.

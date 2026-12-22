@@ -1,6 +1,6 @@
 {
 	"name": "dumbo-svelte",
-	"version": "0.4.0",
+	"version": "0.5.0",
 	"description": "General purpose Svelte 5 components and utilities, built on sveltestrap",
 	"license": "Apache-2.0",
 	"repository": {
@@ -106,11 +106,12 @@
 		"test:unit": "vitest",
 		"lint": "prettier --check . && eslint .",
 		"format": "prettier --write .",
-		"prepack": "npm run build"
+		"prepack": "npm run build",
+		"build:demo": "vite build"
 	},
 	"peerDependencies": {
 		"@sveltestrap/sveltestrap": "^7.0.0",
-		"svelte": "^5.0.0"
+		"svelte": "^5.20.0"
 	},
 	"dependencies": {
 		"highlight.js": "^11.13.0",
@@ -118,21 +119,21 @@
 		"js-base64": "^3.9.11",
 		"js-sha256": "^1.1.0",
 		"katex": "^0.19.1",
-		"locally-unique-id-generator": "^0.1.8",
 		"markdown-it": "^15.2.0",
-		"pako": "^3.0.3",
-		"string-from-charcodes": "^2.0.1"
+		"pako": "^3.0.3"
 	},
 	"devDependencies": {
 		"@eslint/js": "^10.0.1",
 		"@playwright/test": "^1.66.1",
-		"@sveltejs/adapter-auto": "^10.0.0",
+		"@sveltejs/adapter-static": "^4.0.2",
 		"@sveltejs/kit": "^3.6.0",
 		"@sveltejs/package": "^4.0.1",
 		"@sveltejs/vite-plugin-svelte": "^7.4.0",
 		"@sveltestrap/sveltestrap": "^7.2.0",
 		"@types/markdown-it": "^14.2.0",
 		"@types/node": "^26.6.12",
+		"bootstrap": "^5.3.9",
+		"bootstrap-icons": "^1.13.2",
 		"eslint": "^10.17.0",
 		"eslint-config-prettier": "^10.2.0",
 		"eslint-plugin-svelte": "^3.24.1",

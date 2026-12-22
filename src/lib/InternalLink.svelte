@@ -34,26 +34,33 @@
 		children
 	}: InternalLinkProps = $props();
 
-	let new_tab: HTMLAnchorElement | undefined = $state();
-	let same_tab: HTMLAnchorElement | undefined = $state();
-
-	// clicking one of the hidden anchors lets SvelteKit's router handle same-tab navigation
+	// a plain link already opens a new tab on Ctrl/Cmd+click and lets SvelteKit's router handle
+	// normal clicks; Alt+click (which would download the target) also opens a new tab
 	function onclick(event: MouseEvent) {
-		const link = event.ctrlKey || event.metaKey || event.altKey ? new_tab : same_tab;
-		link?.click();
-		event.preventDefault();
+		if (event.altKey) {
+			event.preventDefault();
+			window.open(href, '_blank', 'noreferrer');
+		}
 	}
 </script>
 
 {#if role === 'button'}
-	<Button {href} {block} {color} {disabled} {outline} {size} {title} {onclick} class={className}>
+	<Button
+		{href}
+		{target}
+		{block}
+		{color}
+		{disabled}
+		{outline}
+		{size}
+		{title}
+		{onclick}
+		class={className}
+	>
 		{@render children?.()}
 	</Button>
 {:else}
-	<a {href} {color} aria-disabled={disabled} {title} {onclick} class={className}>
+	<a {href} {target} {color} aria-disabled={disabled} {title} {onclick} class={className}>
 		{@render children?.()}
 	</a>
 {/if}
-
-<a bind:this={new_tab} class="d-none" target="_blank" rel="noreferrer" {href}>new-tab</a>
-<a bind:this={same_tab} class="d-none" {target} {href}>same-tab</a>
