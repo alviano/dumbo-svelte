@@ -74,12 +74,12 @@ With a bundler, the same stylesheets can be imported from `node_modules`, as the
 ## Utilities
 
 ```ts
-import { DOMPurifyConfig, Utils } from 'dumbo-svelte';
+import { DOMPurifyConfig, render_markdown, show_confirm, snackbar } from 'dumbo-svelte';
 
-Utils.snackbar('Saved', { color: 'success', body: 'All changes are stored.' });
-Utils.snackbar('Heads up', { color: 'emoji-smile', position: 'is-bottom-left', autohide: false });
+snackbar('Saved', { color: 'success', body: 'All changes are stored.' });
+snackbar('Heads up', { color: 'emoji-smile', position: 'is-bottom-left', autohide: false });
 
-Utils.confirm({
+show_confirm({
 	message: 'Delete this item?',
 	onconfirm: () => remove(item)
 });
@@ -90,18 +90,31 @@ const config = new DOMPurifyConfig({
 	PURIFY_ALLOWED_TAGS: ['a', 'p', 'pre', 'code', 'span', 'strong', 'em', '#text'],
 	PURIFY_ALLOWED_ATTR: ['href', 'class']
 });
-const html = Utils.render_markdown(text, config);
+const html = render_markdown(text, config);
 ```
 
+Each helper is a separate function, and the package is free of side effects, so bundlers include only what an app uses: a page that only uses a component does not ship the markdown, sanitizing or compression code. The helpers can also be imported from their module:
+
+| Module                  | Exports                                                                                       |
+| ----------------------- | --------------------------------------------------------------------------------------------- |
+| `dumbo-svelte/dialogs`  | `snackbar`, `show_alert`, `show_confirm`, `remove_all_cookies`                                |
+| `dumbo-svelte/markdown` | `render_markdown`, `render_inline_markdown`, `dom_purify`, `is_own_domain`, `DOMPurifyConfig` |
+| `dumbo-svelte/latex`    | `latex`                                                                                       |
+| `dumbo-svelte/compress` | `compress`, `uncompress`                                                                      |
+| `dumbo-svelte/records`  | `RecordsCallbacks`, `to_map`, `to_index_map`, `patch`                                         |
+| `dumbo-svelte/misc`     | `add_copy_button`, `sha256_digest`, `abbreviate`, `delay`                                     |
+
 - `snackbar(message, props)`: toast notifications. `color` is a Bootstrap color or a Bootstrap Icons name; `position` is one of `is-top-right` (default), `is-top-left`, `is-bottom-right`, `is-bottom-left`; `body` is shown below the title (as HTML if `html_body: true`); `autohide` defaults to `true`; `header_font_size` and `body_font_size` change the text size.
-- `alert(props)`, `confirm(props)`: open a modal dialog, removed from the page once closed.
-- `render_markdown`, `render_inline_markdown`, `dom_purify`: Markdown (with syntax highlighting, including ASP) sanitized by DOMPurify. Links to `DOMAIN` are kept, links starting with one of `PURIFY_EXTERNAL_LINK_PREFIXES` open in a new tab, and other external links are disabled.
+- `show_alert(props)`, `show_confirm(props)`: open a modal dialog, removed from the page once closed.
+- `render_markdown`, `render_inline_markdown`, `dom_purify`: Markdown (with syntax highlighting, including ASP) sanitized by DOMPurify. Links to `DOMAIN` are kept, links starting with one of `PURIFY_EXTERNAL_LINK_PREFIXES` open in a new tab, and other external links are disabled. The markdown parser is created on first use.
 - `latex()`: renders KaTeX math inside elements with class `latex`. KaTeX is loaded on first use, so `latex()` returns a promise.
 - `add_copy_button(element)`: adds a copy-to-clipboard button to an element (for example, each `<pre>`).
 - `compress(object)` / `uncompress(string)`: JSON to a compact base64 string and back.
 - `to_map`, `to_index_map`, `patch`, `sha256_digest`, `abbreviate`, `delay`, `remove_all_cookies`.
 
 `RecordsCallbacks` keeps a list of records indexed by a key (`uuid` by default) and notifies subscribers when `trigger(key, changes)` updates a record.
+
+`Utils` still offers every helper as a static method (`Utils.snackbar`, `Utils.alert`, `Utils.confirm`, `Utils.render_markdown`, …) for code written for earlier versions. Using it includes all the helpers in the bundle, so prefer the functions in new code.
 
 ### Keybindings
 
@@ -150,6 +163,7 @@ npm run check        # type checking
 npm run test:unit    # unit tests (vitest)
 npm test             # browser tests (playwright; run `npx playwright install chromium` once)
 npm run build        # package src/lib into dist/
+npm run check:bundle # check that apps only bundle the helpers they use (after build)
 npm run build:demo   # static demo site into build/
 ```
 

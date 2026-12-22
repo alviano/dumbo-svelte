@@ -204,3 +204,15 @@ describe('toast manager', () => {
 		expect(get(toasts).map((t) => t.title)).toEqual(['two']);
 	});
 });
+
+describe('Utils', () => {
+	it('delegates to the standalone functions', async () => {
+		const lib = await import('./lib/index.js');
+		const aliases: Record<string, string> = { alert: 'show_alert', confirm: 'show_confirm' };
+		const names = Object.keys(Utils).filter((name) => typeof (Utils as never)[name] === 'function');
+		expect(names.length).toBe(18);
+		for (const name of names) {
+			expect((Utils as never)[name], name).toBe((lib as never)[aliases[name] ?? name]);
+		}
+	});
+});
