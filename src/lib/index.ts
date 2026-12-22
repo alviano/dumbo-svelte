@@ -12,8 +12,32 @@ export { default as Keybindings } from './Keybindings.svelte';
 export { default as PollingButton } from './PollingButton.svelte';
 export { default as Popover } from './Popover.svelte';
 export { default as Tooltip } from './Tooltip.svelte';
-export { DOMPurifyConfig, RecordsCallbacks, Utils } from './utils.js';
-export type { RecordCallback, SnackbarProps, ToMapOptions } from './utils.js';
 export { keydown } from './stores.js';
 export type { KeyBinding, KeyboardEventWithUKey } from './stores.js';
 export type { ToastPosition, ToastProps } from './ToastManager.js';
+export { Utils } from './utils.js';
+export {
+	DOMPurifyConfig,
+	dom_purify,
+	is_own_domain,
+	render_inline_markdown,
+	render_markdown
+} from './markdown.js';
+export { compress, uncompress } from './compress.js';
+export { latex } from './latex.js';
+export {
+	remove_all_cookies,
+	show_alert,
+	show_confirm,
+	snackbar,
+	type SnackbarProps
+} from './dialogs.js';
+export {
+	patch,
+	RecordsCallbacks,
+	to_index_map,
+	to_map,
+	type RecordCallback,
+	type ToMapOptions
+} from './records.js';
+export { abbreviate, add_copy_button, delay, sha256_digest } from './misc.js';

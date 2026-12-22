@@ -40,6 +40,7 @@ jobs:
         env:
           CI: true
       - run: npm run build
+      - run: npm run check:bundle # apps only bundle the helpers they use
 
   publish:
     # push a tag matching the version in package.json, e.g. `git tag v0.4.0 && git push origin v0.4.0`

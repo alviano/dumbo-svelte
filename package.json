@@ -1,6 +1,6 @@
 {
 	"name": "dumbo-svelte",
-	"version": "0.5.0",
+	"version": "0.6.0",
 	"description": "General purpose Svelte 5 components and utilities, built on sveltestrap",
 	"license": "Apache-2.0",
 	"repository": {
@@ -11,6 +11,7 @@
 	"files": [
 		"dist"
 	],
+	"sideEffects": false,
 	"svelte": "./dist/src/index.js",
 	"types": "./dist/types/index.d.ts",
 	"exports": {
@@ -94,6 +95,30 @@
 		"./utils": {
 			"types": "./dist/types/utils.d.ts",
 			"default": "./dist/src/utils.js"
+		},
+		"./markdown": {
+			"types": "./dist/types/markdown.d.ts",
+			"default": "./dist/src/markdown.js"
+		},
+		"./compress": {
+			"types": "./dist/types/compress.d.ts",
+			"default": "./dist/src/compress.js"
+		},
+		"./latex": {
+			"types": "./dist/types/latex.d.ts",
+			"default": "./dist/src/latex.js"
+		},
+		"./dialogs": {
+			"types": "./dist/types/dialogs.d.ts",
+			"default": "./dist/src/dialogs.js"
+		},
+		"./records": {
+			"types": "./dist/types/records.d.ts",
+			"default": "./dist/src/records.js"
+		},
+		"./misc": {
+			"types": "./dist/types/misc.d.ts",
+			"default": "./dist/src/misc.js"
 		}
 	},
 	"scripts": {
@@ -107,7 +132,8 @@
 		"lint": "prettier --check . && eslint .",
 		"format": "prettier --write .",
 		"prepack": "npm run build",
-		"build:demo": "vite build"
+		"build:demo": "vite build",
+		"check:bundle": "node scripts/check-bundle.js"
 	},
 	"peerDependencies": {
 		"@sveltestrap/sveltestrap": "^7.0.0",

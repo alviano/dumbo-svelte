@@ -16,8 +16,13 @@
 		Keybindings,
 		Popover,
 		Tooltip,
-		Utils,
-		keydown
+		add_copy_button,
+		keydown,
+		latex,
+		render_markdown,
+		show_alert,
+		show_confirm,
+		snackbar
 	} from '../lib';
 
 	const purify_config = new DOMPurifyConfig({
@@ -49,15 +54,15 @@ a("foo",bar,0). #inf not [ ] 0b01
 	let last_action = $state('none');
 
 	onMount(() => {
-		[...document.getElementsByTagName('pre')].forEach(Utils.add_copy_button);
-		Utils.latex();
+		[...document.getElementsByTagName('pre')].forEach(add_copy_button);
+		latex();
 		keydown.update((bindings) => [
 			...bindings,
 			[
 				'alert',
 				(event) => {
 					if (event.uKey !== 'A') return false;
-					Utils.alert({ message: 'Opened with the A key' });
+					show_alert({ message: 'Opened with the A key' });
 					return true;
 				}
 			]
@@ -81,14 +86,14 @@ a("foo",bar,0). #inf not [ ] 0b01
 	<button
 		class="btn btn-primary"
 		onclick={() =>
-			Utils.alert({ message: 'This is an alert', onclose: () => (last_action = 'alert closed') })}
+			show_alert({ message: 'This is an alert', onclose: () => (last_action = 'alert closed') })}
 	>
 		Alert
 	</button>
 	<button
 		class="btn btn-primary"
 		onclick={() =>
-			Utils.confirm({
+			show_confirm({
 				message: 'Are you sure?',
 				onconfirm: () => (last_action = 'confirmed'),
 				oncancel: () => (last_action = 'cancelled')
@@ -101,7 +106,7 @@ a("foo",bar,0). #inf not [ ] 0b01
 	<button
 		class="btn btn-primary"
 		onclick={() =>
-			Utils.snackbar('Info snackbar', {
+			snackbar('Info snackbar', {
 				position: 'is-bottom-right',
 				body: '<u>html</u> body',
 				html_body: true
@@ -112,7 +117,7 @@ a("foo",bar,0). #inf not [ ] 0b01
 	<button
 		class="btn btn-primary"
 		onclick={() =>
-			Utils.snackbar('Icon snackbar', {
+			snackbar('Icon snackbar', {
 				color: 'emoji-sunglasses',
 				position: 'is-top-left',
 				header_font_size: '200%'
@@ -123,7 +128,7 @@ a("foo",bar,0). #inf not [ ] 0b01
 	<button
 		class="btn btn-primary"
 		onclick={() =>
-			Utils.snackbar('Sticky snackbar', {
+			snackbar('Sticky snackbar', {
 				color: 'warning',
 				position: 'is-bottom-left',
 				autohide: false
@@ -154,6 +159,6 @@ a("foo",bar,0). #inf not [ ] 0b01
 	<div class="position-relative border mt-4 p-2">
 		<AutoHideBadge color="info">badge</AutoHideBadge>
 		<!-- eslint-disable-next-line svelte/no-at-html-tags -- sanitized by DOMPurify -->
-		{@html Utils.render_markdown(markdown, purify_config)}
+		{@html render_markdown(markdown, purify_config)}
 	</div>
 </div>
